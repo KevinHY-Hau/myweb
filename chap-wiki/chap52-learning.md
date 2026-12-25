@@ -1,0 +1,34 @@
+[[_TOC_]]
+
+# Chapter 52: Conquest, a guided tour of the core code
+
+> **How to read this:** each part says *what it does*, *the key lines*, *what you can change* and *what breaks if you do*.
+> **Idea:** a conquest game in the Risk family on a **map of Europe in 1914** (Risk is a trademark, so the rules text, names and pictures are my own). Six players by default: deal the lands, place armies (you choose how many per tap), roll dice to take neighbouring territories, hold whole power blocs for bonus armies. The map is a **real coastline bitmap cut into territories by "nearest seed wins"**, the dice rules are checked against the exact odds, and each computer general is a few simple scoring rules.
+> **Files:** `projects/ch52/cqproj.js` (the map projection), `cqland.js` (the coastline bitmap, made by `tools/mkmap.js`), `cqmap.js` (50 territories, 12 blocs, neighbours), `cqdecor.js` (mountains, forests, rivers, lakes as data), `conq.js` (rules, dice odds, computer players, no drawing), `game.js` (map painting, army pictures, taps, the computers' step-by-step turns), `tools/rulecheck.js`, `body.html` (includes the written rules), `game.css`, `meta.json`, `tools/icon52.py`.
+
+---
+
+## 1. The six ideas
+
+- **Idea 1, the map is a small bitmap.** `tools/mkmap.js` takes country shapes (Natural Earth, public domain), projects them with a Lambert conic projection (the usual look of a map of Europe, `cqProj(lon, lat)` gives pixels), groups the countries into 12 power blocs and records a 320×250 grid: 0 sea, 1 to 12 a bloc, 13 land that is not in the game. It is stored as run-length text (about 8 KB) so the game stays one file. `cqClass(x, y)` looks up the four nearest cells and blends them, so coasts come out smooth instead of blocky.
+- **Idea 2, a bloc is cut into territories by seeds.** Each territory is one seed at a longitude and latitude. A pixel of a bloc belongs to the nearest seed of its own bloc (in a slightly wobbled space, so borders look hand-drawn). That one function, `cqCell`, paints the map, finds the tapped territory and builds the neighbour lists. No polygon is drawn by hand.
+- **Idea 3, neighbours come from pixels, plus water.** Two territories are neighbours when their pixels touch. Narrow water (up to 9 pixels, such as the Channel or the Danish straits) is found by looking across the coast. A few longer sea routes are listed by hand in `CQ_SEA` with their drawing points, and shown as dashed lines.
+- **Idea 4, the state is two arrays.** `owner[50]` and `arm[50]` (armies), plus the turn, the phase (setup, reinforce, attack, fortify, over), the armies left to place and a pending "move-in" after a conquest. `cqPlace(s, t, n)` takes a count, which is why the screen can offer "armies per tap" (the − and + buttons) and a slider for moving in and for fortifying.
+- **Idea 5, a battle is sorted dice, and win chance is recursion.** The attacker rolls up to 3 dice (one army stays behind), the defender up to 2; both lists are sorted and compared pair by pair, the defender wins ties. `cqDiceTable` works out the exact odds by looping over every roll and the check compares them with the famous Risk table (3 against 2: 2890, 2611 and 2275 out of 7776). `cqWinP(a, d)` is the chance that `a` spare attackers conquer `d` defenders: for each outcome, multiply its chance by the win chance of what is left. The computer uses it to pick fights.
+- **Idea 6, painting in layers.** `game.js` paints once, at double size: sea with waves and a pale shallow-water glow, land with soft noise (green, straw in the south and east, grey-green in the north), then the scenery (fir trees, mountain symbols along ridge lines, rivers and lakes clipped to the land), then the borders (thin white inside a bloc, thick dark between blocs, coast outline) and the bloc names. Ownership is a separate colour layer that is repainted only for territories whose owner changed. The army picture is drawn with a few paths: a soldier (helmet, head, body, rifle) and a cannon, and the stack size picks how many: one soldier, two, a cannon and a soldier, a cannon and two soldiers, always with the number in a pill.
+
+## 2. The screen
+
+- **Place:** pick how many armies each tap places (− and +, **1**, or **All**), then tap your own territories. Setup places 3 armies per turn, and **Auto-place** does it for you.
+- **Attack:** tap your territory (2 or more armies), then an enemy neighbour (red glow). Tap it again, or press Attack once, or Blitz to keep rolling. After a conquest a **slider** chooses how many armies move in. Then End attack, and fortify once by tapping the source and the target (green glow), choosing the number with the slider, or End turn.
+- **Tap any territory** for a line about it: who holds it, the armies, its bloc, the bonus and how many of the bloc you hold. The key under the map lists the 12 blocs with their bonus and your progress.
+- **Zoom in** makes the map twice as big inside a scrolling frame, for small phone screens.
+- Players 2 to 6 (6 is the default), computers Easy, Normal or Hard, full game (100 rounds) or short game (15 rounds, most territories wins), speed, hint, sound.
+
+## 3. Things to check
+
+- Tested by a bot: 50 territories in blocs of 4, 5, 4, 5, 5, 3, 1, 5, 5, 3, 6 and 4; symmetric neighbours; one connected map; every territory big enough to tap; every army picture inside its own territory; known borders and sea crossings exist and impossible ones do not; the dice table against the known Risk odds; set-up for 2 to 6 players (even deal, enough starting armies, setup placing in turns); placing several armies at once; reinforcement counts with bloc bonuses; battles with fixed dice (ties to the defender, dice count, move-in limits); elimination and winning; fortify paths blocked by enemy land; skipped dead players; the short game; 30 computer-only games with 2 to 6 players that all finish (about 45 rounds on average). Normal beats Easy 30 of 30 (two players) and 57 of 100 at a six-player table with five Easy computers (fair share would be 17). **Hard is no stronger than Normal**: at a six-player table Hard won 14 of 100 and 27 of 180 in two runs (fair share is about 17%), and changing its attack threshold did not help.
+- The whole screen was driven in a browser at phone width: choosing armies per tap, placing, an attack with a blitz, the move-in slider, zoom, the computers' turns and a finished game, with no errors and no sideways scroll.
+- The map uses **today's borders** grouped into the powers of 1914, so it is only roughly historical (for example Poland is part of the Russian Empire bloc and Bohemia of Austria-Hungary, but their shapes are modern). The mountains, forests, rivers and lakes are hand-placed decoration and do not change the rules.
+- This version has no cards, so a stuck game is ended by the round limit.
+- The computer players are decent but they do not plan more than one attack ahead and they do not bluff.

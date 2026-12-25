@@ -1,0 +1,37 @@
+[[_TOC_]]
+
+# Chapter 55: Mahjong, a guided tour of the core code
+
+> **How to read this:** each part says *what it does*, *the key lines*, *what you can change* and *what breaks if you do*.
+> **Idea:** Hong Kong mahjong (13 tiles, faan) by default, and Taiwan mahjong (16 tiles, tai), against three animal friends (Mimi the cat, Boba the panda, Granny Fox) who gasp, shout and cry when anyone 碰, 上/吃, 槓 or 糊. Tap a tile to select it, tap again to discard; the table is seen from above like a real mahjong table: each animal sits on one side with face-down tiles, everyone's discards lie in the middle, and claim buttons pop up in the middle of the table and the game waits for you. A tracker under the table shows every tile and how many you have not seen. You can pick your avatar and the three opponents from 10 animals.
+> **Files:** `projects/ch55/mjcore.js` (tiles, winning shapes, shanten, both scoring tables), `mjsim.js` (the game flow and the computer players), `mjart.js` (tiles, animal faces, bubbles, comic bursts, all drawn in code), `mjtalk.js` (the reaction lines), `game.js` (table, taps, animations), `tools/rulecheck.js` (185 checks).
+
+---
+
+## 1. The six ideas
+
+- **Idea 1, a tile is a number.** 0 to 8 characters, 9 to 17 circles, 18 to 26 bamboo, 27 to 30 winds, 31 to 33 dragons, 34 to 41 flowers. A hand is a sorted array of numbers and a *counts array* (how many of each of the 34 kinds). Almost every rule is a few lines on the counts array.
+- **Idea 2, a winning hand is found by splitting.** `decomp(counts, nSets)` takes the first tile that is left and tries three things: use it in a pung, use it in a chow (the next two numbers), or use two of it as the pair. It recurses and collects every way to split the hand. Scoring tries all the splits and keeps the best, because the same tiles can be read two ways (111 222 333 is three pungs or three pairs of chows).
+- **Idea 3, 'how far from winning' is a number (shanten).** `shanten` counts complete sets, half-sets (two tiles that could become a set) and the pair, with a formula: `2*sets_needed - 2*sets - half_sets - pair`. -1 means won, 0 means one tile away. The computer players throw the tile that gives the lowest number, then the tile that lets the most useful tiles come in (counting what is still unseen).
+- **Idea 4, scoring is a table.** `score()` builds a list of `[name, value]` lines (self-draw 1, all pungs 3, flush 7 ...) for each split, and adds them up. Hong Kong adds faan, caps at 10 (a *limit* hand), and pays from a table (3 faan 8, 4 faan 16, 5 faan 24 ... 10 faan 128). Taiwan adds tai, with no cap, and pays 30 + 10 per tai. The result screen simply prints the list, so what you read is exactly what was counted.
+- **Idea 5, the game is a state machine.** The state `S.phase` is `act` (someone must discard or declare), `claim` (a discard is waiting, everyone who can claim chooses), `rob` (a kong is waiting to be robbed) or `over`. Every move is one function (`act`, `resolveClaims`, `resolveRob`) that changes the state and writes what happened into `S.ev`. The screen reads that list of events and plays sounds, shouts and reactions. The same functions run in the test bot without any screen.
+- **Idea 6, the reactions are data plus events.** `mjtalk.js` is a table: for each animal and each kind of event (pung, chow, kong, win, lose, flower, draw, 'you claimed my tile') a few lines and a mood. A claim event shows a comic burst with the shout, the actor's big face and a speech bubble, shakes the screen a little (a lot for a kong or a win), and sometimes makes the other animals react too. Each face is drawn in code with six moods (idle, happy, shock, angry, cry, smug); the mood changes eyes, mouth, sweat, tears, anger marks and sparkles.
+
+## 2. How a few parts work
+
+- **Claims and their order.** After a discard `claimOptsFor` works out, for each other player, whether they can win, kong, pung, or chow (the chow only for the player who plays next). `resolveClaims` takes everyone's choice and applies the strongest: a win beats a pung or kong, which beats a chow; between equals the player nearest after the discarder wins. The computers decide in `aiClaim` (they always win if they can; they pung dragons and wind tiles eagerly; the rest depends on their style).
+- **Flowers and kongs.** Flowers go aside at once and you draw a replacement from the back of the wall. A kong does the same. The wall keeps a dead part at the back (14 tiles in Hong Kong, 16 in Taiwan); when the live part runs out the hand is a draw.
+- **Not enough faan.** In Hong Kong a complete hand with less than 3 faan is not a win. `winInfo` marks it `low`, the game tells you ('complete, but only 2 faan') and you keep playing. The computers check this too: when they are one tile away they count only the tiles that would give enough faan.
+- **The computer players** (`bestDiscard`, `aiClaim`): the three animals use the same code with different numbers: how often they claim, how much they fear danger (a tile that someone with exposed melds may want), how much they love one suit. Mimi is careful and rarely claims, Boba claims almost everything, Granny Fox collects one suit and honours.
+- **Tile pictures.** Each tile is painted once per size into a small hidden canvas and then copied (`MA.tile`), so the table redraws quickly. Circles and bamboo are drawn from position tables (where each circle or stick goes for 1 to 9).
+- **The dice** (`rollDice`): two dice tumble for about a second and the total counts round the table (1 = you, 2 = your right, 3 = across, 4 = your left, then you again); that player is East and deals first. `MS.newGame` takes a `dealer` option. A setting turns the dice off.
+- **The tile tracker** (`drawTracker`) uses `MS.visible` (your hand, all discards still on the table, all melds) and shows 4 minus that for every tile kind, plus which flowers are out. It only redraws when that list changes.
+- **Avatars.** Each animal is one entry in `MA.CH` (colours, ears, accessory) and one table of lines in `MT`; `face()` draws all ten with the same code. Swapping an avatar only changes pictures and lines: the playing style belongs to the seat, so it is safe to change in the middle of a game.
+- **The result and end screens** draw the winner's hand into a small canvas, list every scoring line, and show who pays whom; the end screen makes the winner smile and the last place cry.
+
+## 3. Things to check
+
+- Tested by a bot: winning shapes, shanten, about 60 scoring cases for both rule sets (limit hands, dragons and winds, flowers, wait types, concealed or exposed, last-tile and robbing bonuses), the claim order, kongs, adding to a pung, robbing a kong, payments (Hong Kong discard and self-draw, Taiwan with the dealer and streak), the dealer passing, one- and two-round game length, and whole computer-only games (no tile lost, scores add up to zero). Also by a scripted browser playthrough of a whole Hong Kong game and a whole Taiwan game.
+- **Not tested on a real phone.** Check that tapping a tile twice to discard feels right, that the middle-of-table buttons are easy to hit and do not hide a discard you want to read, and that scrolling the page down to the table works.
+- House rules differ from table to table. This version leaves out seven pairs, nine gates, 人胡, 七搶一 and several players winning on one discard (the one nearest the thrower wins). Hong Kong has no dealer bonus here.
+- The animals play sensibly but not like experts, and they do not read your discards.
