@@ -1,0 +1,16 @@
+{
+  "name": "Tafl · Viking chess",
+  "short_name": "Tafl",
+  "description": "The Viking board game: the king tries to escape, the attackers try to trap him. Brandubh, Tablut, Fetlar and Copenhagen rules",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2b2116",
+  "theme_color": "#2b2116",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

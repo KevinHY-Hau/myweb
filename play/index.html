@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play with a friend</title>
+<meta name="theme-color" content="#0d1117">
+<link rel="stylesheet" href="../../style.css">
+<style>
+/* Fallback copy of the site variables, so the page still looks right without ../../style.css */
+:root{
+  --bg:#0d1117; --fg:#e6edf3; --accent:#f59e0b; --accent-light:#fbbf24; --border:#181C22;
+  --font:"Inter","Segoe UI",sans-serif;
+  --panel:rgba(255,255,255,.05); --panel2:rgba(255,255,255,.08);
+  --muted:#8b98a9; --line:rgba(255,255,255,.1); --shadow:0 4px 20px rgba(0,0,0,.2);
+}
+:root[data-theme="light"]{
+  --bg:#f6f8fa; --fg:#1f2328; --accent-light:#b45309; --border:#d8dee4;
+  --panel:rgba(0,0,0,.035); --panel2:rgba(0,0,0,.07); --muted:#59636e; --line:rgba(0,0,0,.13);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.6;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:2rem;transition:background .25s,color .25s}
+@media(max-width:600px){body{padding:1rem}}
+header{text-align:center;margin-bottom:1.5rem}
+header h1{font-size:2.4rem;color:var(--accent);margin-bottom:.25rem}
+header h2.ch{font-size:1.6rem;color:var(--accent);margin-bottom:.25rem}
+header p{color:var(--accent-light);font-weight:500}
+.tools{margin-top:.8rem}
+main{width:100%;max-width:var(--main-w,560px);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.2rem;box-shadow:var(--shadow);text-align:left}
+@media(max-width:600px){main{padding:.8rem}}
+footer{width:100%;max-width:1100px;margin-top:auto;padding:1.5rem 0 0;font-size:.9rem;color:var(--muted);border-top:1px solid var(--border);text-align:center}
+footer a{color:var(--accent-light)}
+.copyright{font-size:.8rem;opacity:.7;margin:.5rem 0}
+.credit{font-size:.82rem;opacity:.85;max-width:760px;margin:.6rem auto}
+.btn{appearance:none;display:inline-block;border:1px solid var(--line);background:var(--panel2);color:var(--fg);padding:.5rem 1rem;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn.primary{background:var(--accent);color:#000;border-color:transparent}
+.btn.sm{padding:.3rem .7rem;font-size:14px}
+.hint{margin-top:.8rem;font-size:.9rem;color:var(--muted);text-align:center}
+/* overlay card: put inside a position:relative game area */
+.ov{position:absolute;inset:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(238,228,218,.72);z-index:5;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
+:root[data-theme="dark"] .ov{background:rgba(13,17,23,.78)}
+.ov.show{opacity:1;pointer-events:auto}
+.ov h3{font-size:clamp(28px,8vw,46px);color:var(--accent);margin:0}
+.ov p{margin:0;color:var(--fg)}
+/* settings panel rows (KIT.settings) */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:.25rem 0;font-size:14px}
+.set-row input[type=range]{width:55%}
+/* toast */
+.kit-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--line);color:var(--fg);padding:.5rem 1rem;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;backdrop-filter:blur(6px)}
+.kit-toast.show{opacity:1;transform:translateX(-50%)}
+/* the site's body fade-in leaves a transform behind (breaks fixed/fullscreen children): use opacity only */
+body{animation:kitFade .8s ease-in forwards}
+@keyframes kitFade{from{opacity:0}to{opacity:1}}
+
+/* installed-app mode (opened from the home screen): game first, site chrome out of the way */
+html.app{overscroll-behavior:none}
+html.app body{padding-top:calc(.6rem + env(safe-area-inset-top));padding-bottom:calc(.6rem + env(safe-area-inset-bottom));padding-left:calc(.8rem + env(safe-area-inset-left));padding-right:calc(.8rem + env(safe-area-inset-right))}
+html.app header{margin-bottom:.6rem}
+html.app header h1,html.app header p,html.app header br{display:none}
+html.app header h2.ch{font-size:1.1rem;margin:0}
+html.app footer p:not(.credit){display:none}
+html.app footer{border-top:0;padding-top:.5rem}
+html{-webkit-tap-highlight-color:transparent}
+button,.btn{touch-action:manipulation}
+
+:root{--main-w:620px}
+.twrap{display:flex;flex-direction:column;gap:8px}
+.thead{display:flex;gap:6px}
+.tstat{flex:1;text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 4px}
+.tstat small{display:block;font-size:10px;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tstat b{font-size:17px;color:var(--accent-light)}
+.tboardwrap{position:relative}
+.cv{display:block;width:100%;border-radius:12px;touch-action:manipulation;cursor:pointer;aspect-ratio:1/1}
+.tmsg{min-height:1.5em;text-align:center;font-weight:700}
+.tbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.rec{text-align:center;font-size:12.5px;color:var(--muted)}
+.setup{display:flex;flex-direction:column;gap:6px}
+.grp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.grp .kl{min-width:4.6em;color:var(--muted);font-size:13px}.setup .btn.sm{padding:.25rem .55rem;font-size:13px}
+.setup .btn.on{background:var(--accent);color:#000;border-color:transparent}
+.tpanel{margin-top:2px}
+
+</style>
+<!--dark-form-fix--><style id="dark-form-fix">
+/* Written by Claude (AI). Makes dropdown lists, text boxes and text selection readable in both themes. */
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"] select,:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] input:not([type]),:root[data-theme="dark"] input[type="text"],:root[data-theme="dark"] input[type="search"],
+:root[data-theme="dark"] input[type="number"],:root[data-theme="dark"] input[type="email"],:root[data-theme="dark"] input[type="url"],
+:root[data-theme="dark"] input[type="password"]{background-color:#1c2128;color:#e6edf3;border-color:rgba(255,255,255,.22)}
+:root[data-theme="dark"] option,:root[data-theme="dark"] optgroup{background-color:#1c2128;color:#e6edf3}
+:root[data-theme="dark"] option:checked,:root[data-theme="dark"] option:hover{background-color:#b45309;color:#fff}
+:root[data-theme="light"] select,:root[data-theme="light"] textarea,
+:root[data-theme="light"] input:not([type]),:root[data-theme="light"] input[type="text"],:root[data-theme="light"] input[type="search"],
+:root[data-theme="light"] input[type="number"],:root[data-theme="light"] input[type="email"],:root[data-theme="light"] input[type="url"],
+:root[data-theme="light"] input[type="password"]{background-color:#fff;color:#1f2328}
+:root[data-theme="light"] option,:root[data-theme="light"] optgroup{background-color:#fff;color:#1f2328}
+:root[data-theme="dark"] ::selection{background:#f59e0b;color:#111}
+:root[data-theme="light"] ::selection{background:#fcd34d;color:#111}
+select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #f59e0b;outline-offset:1px}
+</style><!--/dark-form-fix-->
+<style>
+.pl-meter{margin:.4rem 0 1rem;text-align:center;font-size:14px;color:var(--muted)}
+.pl-meter .bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;max-width:320px;margin:6px auto 0}
+.pl-meter .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0}
+.pl-card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pl-card .em{font-size:30px;line-height:1}.pl-card h3{margin:0;font-size:17px;color:var(--accent-light)}.pl-card p{margin:0;font-size:13.5px;color:var(--muted);flex:1}
+.pl-card .btn{text-align:center;text-decoration:none}.pl-card .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.pl-how{margin:1rem auto;max-width:560px;font-size:14px}.pl-how li{margin:.35rem 0}
+.pl-note{text-align:center;font-size:13px;color:var(--muted);margin:.6rem 0}
+</style>
+
+</head>
+<body>
+<header>
+  <h1>Kevin HY Hau - Hello World 👋 </h1><br>
+  <h2 class="ch">Play with a friend</h2>
+  <p>Two players, two devices: pick a game, send your friend the QR code or link, and play, even from the other side of the world</p>
+  <div class="tools"><button class="btn" id="themeBtn" type="button" title="Switch light / dark">🌙 Dark</button></div>
+</header>
+<main>
+<div class="pl-meter" id="meter">Checking the tables…<div class="bar"><i id="meterBar"></i></div></div>
+<div class="pl-grid" id="grid"></div>
+<p class="pl-note" id="note"></p>
+<ol class="pl-how">
+  <li><b>Pick a game</b> above and tap <b>Play online</b>.</li>
+  <li>Tap <b>Create game</b>. A QR code and a link appear.</li>
+  <li><b>Your friend scans it</b> (or opens the link you sent them) and you both play from your own devices.</li>
+  <li>When you both finish, the game is deleted. Only the score of your session is kept while you play.</li>
+</ol>
+<p class="pl-note">Have a link or QR code from a friend? Just open it, nothing else to do. To play two players on one device, or against the computer, open the game and choose it there.</p>
+</main>
+<footer>
+  <p>🚀 Built and deployed by <strong>Kevin Hon Yin Hau</strong> </p>
+  <p><a href="https://www.linkedin.com/in/kevin-hon-yin-h-799a1413/">Linkedin</a><br><a href="../../index.html">Home</a> · <a href="../index.html">All games</a></p>
+  <p class="copyright">© 2026 Kevin HY Hau. All rights reserved.</p>
+  <p class="credit">🤖 This page was written by Claude (an AI assistant), not by the site owner.</p>
+</footer>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  try { const t = $('themeBtn'), r = document.documentElement; let d = true; try { d = localStorage.getItem('kevinhyhau.play.dark') !== '0'; } catch (e) {}
+    const set = () => { r.setAttribute('data-theme', d ? 'dark' : 'light'); t.textContent = d ? '🌙 Dark' : '☀️ Light'; }; set();
+    t.onclick = () => { d = !d; try { localStorage.setItem('kevinhyhau.play.dark', d ? '1' : '0'); } catch (e) {} set(); }; } catch (e) {}
+  function show(d) {
+    const full = d.open >= d.max;
+    $('meter').firstChild.textContent = full ? 'All ' + d.max + ' tables are busy right now. Please check back in a few minutes.' : 'Tables open: ' + d.open + ' of ' + d.max;
+    $('meterBar').style.width = Math.min(100, Math.round(100 * d.open / d.max)) + '%';
+    $('grid').innerHTML = d.games.map(g => '<div class="pl-card"><div class="em">' + esc(g.emoji || '🎲') + '</div><h3>' + esc(g.name) + '</h3><p>' + esc(g.blurb || '') + '</p><a class="btn primary" href="../' + esc(g.page) + '/?online=new"' + (full ? ' aria-disabled="true"' : '') + '>🌐 Play online</a></div>').join('');
+    $('note').textContent = d.games.length + (d.games.length === 1 ? ' game' : ' games') + ' can be played online so far. More are on the way.';
+  }
+  function load() { fetch('/api/play/stats').then(r => r.json()).then(show).catch(() => { $('meter').firstChild.textContent = 'Could not reach the game server right now.'; }); }
+  load(); setInterval(() => { if (!document.hidden) load(); }, 30000);
+})();
+</script>
+<script src="../../nav.js"></script>
+</body>
+</html>

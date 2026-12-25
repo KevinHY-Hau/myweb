@@ -1,0 +1,16 @@
+{
+  "name": "Magmaw: Giant in the City",
+  "short_name": "Magmaw",
+  "description": "Walk a giant lava-rock monster through a random city: stomp, grab trains and tanks, catch jets, while a TV reporter panics",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1d2b4a",
+  "theme_color": "#1d2b4a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

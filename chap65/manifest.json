@@ -1,0 +1,31 @@
+{
+  "name": "Pirate Cannons",
+  "short_name": "Pirates",
+  "description": "Two cartoon pirate ships trade cannon fire. Real arcs, wind, wood that splinters and hulls that sink",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b2a3d",
+  "theme_color": "#0b2a3d",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chapter 64 · Arrow Maze</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arrow Maze">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="../../style.css">
+<style>
+/* Fallback copy of the site variables, so the page still looks right without ../../style.css */
+:root{
+  --bg:#0d1117; --fg:#e6edf3; --accent:#f59e0b; --accent-light:#fbbf24; --border:#181C22;
+  --font:"Inter","Segoe UI",sans-serif;
+  --panel:rgba(255,255,255,.05); --panel2:rgba(255,255,255,.08);
+  --muted:#8b98a9; --line:rgba(255,255,255,.1); --shadow:0 4px 20px rgba(0,0,0,.2);
+}
+:root[data-theme="light"]{
+  --bg:#f6f8fa; --fg:#1f2328; --accent-light:#b45309; --border:#d8dee4;
+  --panel:rgba(0,0,0,.035); --panel2:rgba(0,0,0,.07); --muted:#59636e; --line:rgba(0,0,0,.13);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.6;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:2rem;transition:background .25s,color .25s}
+@media(max-width:600px){body{padding:1rem}}
+header{text-align:center;margin-bottom:1.5rem}
+header h1{font-size:2.4rem;color:var(--accent);margin-bottom:.25rem}
+header h2.ch{font-size:1.6rem;color:var(--accent);margin-bottom:.25rem}
+header p{color:var(--accent-light);font-weight:500}
+.tools{margin-top:.8rem}
+main{width:100%;max-width:var(--main-w,560px);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.2rem;box-shadow:var(--shadow);text-align:left}
+@media(max-width:600px){main{padding:.8rem}}
+footer{width:100%;max-width:1100px;margin-top:auto;padding:1.5rem 0 0;font-size:.9rem;color:var(--muted);border-top:1px solid var(--border);text-align:center}
+footer a{color:var(--accent-light)}
+.copyright{font-size:.8rem;opacity:.7;margin:.5rem 0}
+.credit{font-size:.82rem;opacity:.85;max-width:760px;margin:.6rem auto}
+.btn{appearance:none;display:inline-block;border:1px solid var(--line);background:var(--panel2);color:var(--fg);padding:.5rem 1rem;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn.primary{background:var(--accent);color:#000;border-color:transparent}
+.btn.sm{padding:.3rem .7rem;font-size:14px}
+.hint{margin-top:.8rem;font-size:.9rem;color:var(--muted);text-align:center}
+/* overlay card: put inside a position:relative game area */
+.ov{position:absolute;inset:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(238,228,218,.72);z-index:5;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
+:root[data-theme="dark"] .ov{background:rgba(13,17,23,.78)}
+.ov.show{opacity:1;pointer-events:auto}
+.ov h3{font-size:clamp(28px,8vw,46px);color:var(--accent);margin:0}
+.ov p{margin:0;color:var(--fg)}
+/* settings panel rows (KIT.settings) */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:.25rem 0;font-size:14px}
+.set-row input[type=range]{width:55%}
+/* toast */
+.kit-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--line);color:var(--fg);padding:.5rem 1rem;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;backdrop-filter:blur(6px)}
+.kit-toast.show{opacity:1;transform:translateX(-50%)}
+/* the site's body fade-in leaves a transform behind (breaks fixed/fullscreen children): use opacity only */
+body{animation:kitFade .8s ease-in forwards}
+@keyframes kitFade{from{opacity:0}to{opacity:1}}
+
+/* installed-app mode (opened from the home screen): game first, site chrome out of the way */
+html.app{overscroll-behavior:none}
+html.app body{padding-top:calc(.6rem + env(safe-area-inset-top));padding-bottom:calc(.6rem + env(safe-area-inset-bottom));padding-left:calc(.8rem + env(safe-area-inset-left));padding-right:calc(.8rem + env(safe-area-inset-right))}
+html.app header{margin-bottom:.6rem}
+html.app header h1,html.app header p,html.app header br{display:none}
+html.app header h2.ch{font-size:1.1rem;margin:0}
+html.app footer p:not(.credit){display:none}
+html.app footer{border-top:0;padding-top:.5rem}
+html{-webkit-tap-highlight-color:transparent}
+button,.btn{touch-action:manipulation}
+
+:root{--main-w:700px}
+.aiNote{margin:0 0 .6rem;font-size:.8rem;color:var(--muted);text-align:center}
+.hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:.7rem}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:5px 12px;min-width:84px;text-align:center}
+.chip small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.chip b{font-size:1.2rem;font-variant-numeric:tabular-nums}
+.stage{position:relative;width:max(300px,min(100%,620px,calc(100vh - 470px)));margin:0 auto}
+#cv{display:block;width:100%;aspect-ratio:1/1;border-radius:12px;background:#111826;border:1px solid var(--line);touch-action:manipulation;cursor:pointer}
+:root[data-theme="light"] #cv{background:#e9eef6}
+.msg{min-height:26px;margin-top:8px;text-align:center;font-weight:700;color:var(--accent-light)}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+.setBox{margin-top:.8rem;padding:.6rem .8rem;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.setBox select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:.25rem .5rem;font:inherit}
+.how{margin-top:.8rem;font-size:.92rem}.how summary{cursor:pointer;font-weight:700;color:var(--accent-light)}
+.how ul{margin:.5rem 0 0;padding-left:1.2rem}.how li{margin:.3rem 0}
+
+</style>
+<!--dark-form-fix--><style id="dark-form-fix">
+/* Written by Claude (AI). Makes dropdown lists, text boxes and text selection readable in both themes. */
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"] select,:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] input:not([type]),:root[data-theme="dark"] input[type="text"],:root[data-theme="dark"] input[type="search"],
+:root[data-theme="dark"] input[type="number"],:root[data-theme="dark"] input[type="email"],:root[data-theme="dark"] input[type="url"],
+:root[data-theme="dark"] input[type="password"]{background-color:#1c2128;color:#e6edf3;border-color:rgba(255,255,255,.22)}
+:root[data-theme="dark"] option,:root[data-theme="dark"] optgroup{background-color:#1c2128;color:#e6edf3}
+:root[data-theme="dark"] option:checked,:root[data-theme="dark"] option:hover{background-color:#b45309;color:#fff}
+:root[data-theme="light"] select,:root[data-theme="light"] textarea,
+:root[data-theme="light"] input:not([type]),:root[data-theme="light"] input[type="text"],:root[data-theme="light"] input[type="search"],
+:root[data-theme="light"] input[type="number"],:root[data-theme="light"] input[type="email"],:root[data-theme="light"] input[type="url"],
+:root[data-theme="light"] input[type="password"]{background-color:#fff;color:#1f2328}
+:root[data-theme="light"] option,:root[data-theme="light"] optgroup{background-color:#fff;color:#1f2328}
+:root[data-theme="dark"] ::selection{background:#f59e0b;color:#111}
+:root[data-theme="light"] ::selection{background:#fcd34d;color:#111}
+select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #f59e0b;outline-offset:1px}
+</style><!--/dark-form-fix-->
+</head>
+<body>
+<header>
+  <h1>Kevin HY Hau - Hello World 👋 </h1><br>
+  <h2 class="ch">Arrow Maze</h2>
+  <p>Chapter 64 · Click the arrows to fly them off the board, from the outside in</p>
+  <div class="tools"><button class="btn" id="themeBtn" type="button" title="Switch light / dark">🌙 Dark</button></div>
+</header>
+<main>
+<div class="hud">
+  <div class="chip"><small>Arrows left</small><b id="left">0</b></div>
+  <div class="chip"><small>Lives</small><b id="lives">♥</b></div>
+  <div class="chip"><small>Time</small><b id="time">0:00</b></div>
+  <div class="chip"><small>Best</small><b id="best">-</b></div>
+</div>
+<div class="stage" id="stage">
+  <canvas id="cv" aria-label="Arrow board"></canvas>
+  <div class="ov" id="ovEnd"><h3 id="endH">Cleared!</h3><p id="endTxt"></p><button class="btn primary" data-act="again" type="button">Play again</button></div>
+</div>
+<div class="msg" id="msg">Click an arrow whose way out is clear.</div>
+<div class="acts">
+  <button class="btn sm" data-act="undo" type="button">↶ Undo (Z)</button>
+  <button class="btn sm" data-act="hint" type="button">💡 Hint (H)</button>
+  <button class="btn sm primary" data-act="again" type="button">New game (N)</button>
+</div>
+<div class="setBox"><div id="panel"></div></div>
+<p class="hint">Changing a setting starts a new game. Best time is kept for each size, longest arrow and layout (games where you used no hint).</p>
+<details class="how"><summary>How to play</summary>
+<ul>
+  <li>Each arrow is a line with a head. It slides out <b>head first</b>, straight on in the direction the head points, and its body follows.</li>
+  <li>It can only leave if <b>nothing is in the way</b>: every square between its head and the edge of the board must be empty.</li>
+  <li>Click an arrow (any part of it). If the way is clear it slides off. If not, you lose a life and the arrow in the way flashes red.</li>
+  <li>Work from the outside in: take the arrows at the edge first, then the ones they were blocking.</li>
+  <li>Clear every arrow to win. Every board can be solved, and you can never get stuck. Undo puts the last arrow back; a hint shows one arrow you can take now.</li>
+  <li>Settings: board size, how long the longest arrow may be (up to 40 squares), and the layout (Spiral = neat rings, Mixed, Scattered).</li>
+</ul></details>
+
+</main>
+<footer>
+  <p>🚀 Built and deployed by <strong>Kevin Hon Yin Hau</strong> </p>
+  <p>
+    <a href="https://www.linkedin.com/in/kevin-hon-yin-h-799a1413/">Linkedin</a>
+    <br>
+    <a href="../index.html">Home</a>
+  </p>
+  <p class="credit">🤖 This chapter was written entirely by Claude, an AI assistant made by Anthropic, at Kevin's request. The idea is the well-known arrow-escape puzzle family.</p>
+  <p class="copyright">© 2026 Kevin HY Hau. All rights reserved.</p>
+</footer>
+<script>
+/* KIT core: namespace + tiny helpers. Everything else hangs off window.KIT. */
+(function (g) {
+  const KIT = g.KIT = g.KIT || {};
+  KIT.$ = id => document.getElementById(id);
+  KIT.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  KIT.lerp = (a, b, t) => a + (b - a) * t;
+  /* setText: touch the DOM only when the text really changed */
+  KIT.setText = (el, v) => { v = String(v); if (el._t !== v) { el._t = v; el.textContent = v; } };
+  /* el('div', {class:'x'}, 'text') */
+  KIT.el = (tag, attrs, html) => { const e = document.createElement(tag); for (const k in (attrs || {})) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; };
+})(window);
+
+/* KIT.store: safe localStorage. Never throws. Merges saved data over defaults.
+   const S = KIT.store('kevinhyhau.ch15.v1', {best:0});  S.st.best = 5;  S.save(); */
+(function () {
+  KIT.store = function (key, defaults) {
+    const st = JSON.parse(JSON.stringify(defaults || {}));
+    try { Object.assign(st, JSON.parse(localStorage.getItem(key) || '{}')); } catch (e) {}
+    const save = () => { try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {} };
+    const reset = () => { try { localStorage.removeItem(key); } catch (e) {} };
+    return { st, save, reset };
+  };
+})();
+
+/* KIT.rng: seeded random numbers (mulberry32). Same seed = same sequence. */
+(function () {
+  const mulberry = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  KIT.rng = {
+    mulberry, hash,
+    fromString: s => mulberry(hash(String(s))),
+    /* daily(): everyone gets the same generator on the same (UTC) date */
+    dailySeed: (salt) => hash((salt || '') + new Date().toISOString().slice(0, 10)),
+    daily: salt => mulberry(KIT.rng.dailySeed(salt)),
+    int: (r, n) => Math.floor(r() * n),
+    pick: (r, arr) => arr[Math.floor(r() * arr.length)],
+    shuffle: (r, arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  };
+})();
+
+/* KIT.loop: requestAnimationFrame loop with a capped time step and auto-pause when the tab is hidden.
+   const L = KIT.loop((dt, t) => update(dt), dt => draw());  L.start();  L.paused = true; */
+(function () {
+  KIT.loop = function (update, draw, maxDt) {
+    maxDt = maxDt || 0.05; let last = 0, raf = 0, t = 0;
+    const L = { paused: false, running: false,
+      start() { if (L.running) return; L.running = true; last = performance.now(); raf = requestAnimationFrame(tick); },
+      stop() { L.running = false; cancelAnimationFrame(raf); } };
+    function tick(now) {
+      if (!L.running) return;
+      const dt = Math.min(maxDt, (now - last) / 1000); last = now;
+      if (!L.paused) { t += dt; update && update(dt, t); }
+      draw && draw(dt, t);
+      raf = requestAnimationFrame(tick);
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { L.paused = true; L.onHide && L.onHide(); } else last = performance.now(); });
+    return L;
+  };
+})();
+
+/* KIT.canvas: fixed logical size on any screen + sharp on retina. KIT.cache: paint once, draw many times. */
+(function () {
+  /* const C = KIT.canvas(el, 960, 540);  C.ctx draws in 960x540 units whatever the real size is. Call C.fit() on resize. */
+  KIT.canvas = function (cv, W, H, maxDpr) {
+    const ctx = cv.getContext('2d'), C = { ctx, W, H, dpr: 1, fit };
+    function fit() {
+      const r = cv.getBoundingClientRect(); C.dpr = Math.min(maxDpr || 2, window.devicePixelRatio || 1);
+      cv.width = Math.round(r.width * C.dpr); cv.height = Math.round(r.height * C.dpr);
+      ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    }
+    fit(); window.addEventListener('resize', fit);
+    /* convert a pointer event to logical coordinates */
+    C.pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+    return C;
+  };
+  /* const bg = KIT.cache(960, 540, ctx => paintBackground(ctx));  then ctx.drawImage(bg, 0, 0) each frame */
+  KIT.cache = function (w, h, paint) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); return c;
+  };
+})();
+
+/* KIT.sfx: synthesised sounds, no files. AudioContext starts on the first tap (browsers require that).
+   const A = KIT.sfx(() => S.st.sound);   A.beep(440, .1, 'square', .15);  A.noise(.2, .2);  A.slide(800, 200, .3) */
+(function () {
+  KIT.sfx = function (isOn) {
+    let ac = null; const on = () => (isOn ? isOn() : true);
+    const get = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; };
+    ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, get, { once: true }));
+    const A = {
+      get ctx() { return ac; },
+      beep(f, d, type, vol, when) { if (!on()) return; const c = get(); if (!c) return; const t = c.currentTime + (when || 0), o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(vol == null ? .15 : vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02); },
+      slide(f1, f2, d, type, vol) { if (!on()) return; const c = get(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sawtooth'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d); g.gain.setValueAtTime(vol == null ? .12 : vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02); },
+      noise(d, vol) { if (!on()) return; const c = get(); if (!c) return; const n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+        for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = vol == null ? .2 : vol; s.connect(g).connect(c.destination); s.start(); }
+    };
+    return A;
+  };
+})();
+
+/* KIT.settings: one schema describes the whole settings panel, the saved data and the Randomise button.
+   schema item: {id, label, type:'range'|'check'|'select', min, max, step, options:[[value,label]], def, show:(st)=>bool}
+   const P = KIT.settings(schema, S.st, $('panel'), () => { S.save(); apply(); });  P.randomise(); P.refresh(); */
+(function () {
+  KIT.settings = function (schema, st, host, onChange) {
+    const rows = {};
+    schema.forEach(s => { if (st[s.id] === undefined) st[s.id] = s.def; });
+    /* clamp everything against the schema so bad saved data can't break the game */
+    function sanitise() { schema.forEach(s => {
+      if (s.type === 'range') st[s.id] = KIT.clamp(+st[s.id] || 0, s.min, s.max);
+      else if (s.type === 'check') st[s.id] = !!st[s.id];
+      else if (s.type === 'select' && !s.options.some(o => o[0] === st[s.id])) st[s.id] = s.def; }); }
+    sanitise();
+    schema.forEach(s => {
+      const row = KIT.el('label', { class: 'set-row' }); let inp;
+      row.appendChild(KIT.el('span', { class: 'set-name' }, s.label));
+      if (s.type === 'range') { inp = KIT.el('input', { type: 'range', min: s.min, max: s.max, step: s.step || 1 }); }
+      else if (s.type === 'check') { inp = KIT.el('input', { type: 'checkbox' }); }
+      else { inp = KIT.el('select', {}, s.options.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')); }
+      inp.addEventListener('input', () => { st[s.id] = s.type === 'check' ? inp.checked : s.type === 'range' ? +inp.value : inp.value; refresh(); onChange && onChange(s.id); });
+      row.appendChild(inp); host.appendChild(row); rows[s.id] = { row, inp, s };
+    });
+    function refresh() { sanitise(); schema.forEach(s => { const r = rows[s.id]; if (s.type === 'check') r.inp.checked = st[s.id]; else r.inp.value = st[s.id];
+      r.row.style.display = !s.show || s.show(st) ? '' : 'none'; }); }
+    function randomise(r) { r = r || Math.random; schema.forEach(s => { if (s.noRandom) return;
+      if (s.type === 'range') { const k = Math.round(r() * ((s.max - s.min) / (s.step || 1))); st[s.id] = s.min + k * (s.step || 1); }
+      else if (s.type === 'check') st[s.id] = r() < .5; else st[s.id] = s.options[Math.floor(r() * s.options.length)][0]; }); refresh(); onChange && onChange('*'); }
+    refresh();
+    return { refresh, randomise, reset() { schema.forEach(s => st[s.id] = s.def); refresh(); onChange && onChange('*'); } };
+  };
+})();
+
+/* KIT.ui: theme switch, toast, overlay cards, delegated button actions. */
+(function () {
+  const $ = KIT.$;
+  KIT.ui = {
+    /* theme(btn, st, save): st.dark true/false, toggled by a button */
+    theme(btn, st, save) {
+      const apply = () => { document.documentElement.dataset.theme = st.dark === false ? 'light' : 'dark'; btn.textContent = st.dark === false ? '☀️ Light' : '🌙 Dark'; };
+      btn.onclick = () => { st.dark = st.dark === false; apply(); save && save(); }; apply();
+    },
+    /* toast('Saved') - small message that fades away */
+    toast(msg, ms) {
+      let t = $('kitToast'); if (!t) { t = KIT.el('div', { id: 'kitToast', class: 'kit-toast' }); document.body.appendChild(t); }
+      t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms || 1800);
+    },
+    /* overlays(ids): show/hide cards that use class .ov  ->  O.show('ovWin'), O.hide('ovWin'), O.hideAll(), O.open('ovWin') */
+    overlays(ids) {
+      const O = { show(id) { $(id).classList.add('show'); }, hide(id) { $(id).classList.remove('show'); }, open: id => $(id).classList.contains('show'),
+        hideAll() { ids.forEach(i => $(i).classList.remove('show')); } };
+      return O;
+    },
+    /* actions(root, {again(){...}, home(){...}}): one click handler for every [data-act] button */
+    actions(root, table) {
+      root.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && table[b.dataset.act]) table[b.dataset.act](b, e); });
+    }
+  };
+})();
+
+/* KIT.input: keyboard table, swipe, and the test hook. */
+(function () {
+  KIT.input = {
+    /* keys({ArrowLeft:0, a:0}, v => move(v))  - one table, arrows and WASD share code. Ignores Ctrl/Cmd/Alt combos. */
+    keys(table, fn) {
+      window.addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key in table ? e.key : e.key.toLowerCase();
+        if (k in table) { e.preventDefault(); fn(table[k], e); } });
+    },
+    /* swipe(el, dir => ..., 24) - dir: 0 left, 1 up, 2 right, 3 down. Add CSS touch-action:none to el. */
+    swipe(el, fn, min) {
+      let sx = 0, sy = 0, down = false; min = min || 24;
+      el.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sy = e.clientY; });
+      window.addEventListener('pointerup', e => { if (!down) return; down = false; const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < min) return; fn(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 2) : (dy < 0 ? 1 : 3)); });
+      el.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+    },
+    /* pointer(el, {down(p,e), move(p,e), up(p,e)}) with positions in element pixels (or pass canvas helper C.pos) */
+    pointer(el, h, toPos) {
+      toPos = toPos || (e => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; });
+      el.addEventListener('pointerdown', e => h.down && h.down(toPos(e), e));
+      el.addEventListener('pointermove', e => h.move && h.move(toPos(e), e));
+      window.addEventListener('pointerup', e => h.up && h.up(toPos(e), e));
+    }
+  };
+  /* test hook: KIT.hook({move, newGame, get score(){...}}) -> window.__g  (bots and Playwright use this) */
+  KIT.hook = obj => { window.__g = obj; return obj; };
+})();
+
+/* KIT.pwa: make a page behave like an installed app.
+   KIT.pwa.register('sw.js')   offline support (needs https or localhost)
+   KIT.pwa.hint(el)            shows el on iPhone/iPad Safari when not installed ("Share, Add to Home Screen")
+   KIT.pwa.installButton(btn)  shows btn on Android/Chrome when the browser offers to install
+   When opened from the home screen the <html> gets class "app" (CSS hides the site header there). */
+(function () {
+  const ua = navigator.userAgent || '';
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  if (standalone) document.documentElement.classList.add('app');
+  let deferred = null;
+  KIT.pwa = {
+    ios, app: standalone,
+    register(url) { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => navigator.serviceWorker.register(url || 'sw.js').catch(() => {})); },
+    hint(el) { if (el && ios && !standalone) el.style.display = ''; },
+    installButton(btn) {
+      if (!btn) return;
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.style.display = ''; });
+      btn.addEventListener('click', () => { if (!deferred) return; deferred.prompt(); deferred = null; btn.style.display = 'none'; });
+      window.addEventListener('appinstalled', () => { btn.style.display = 'none'; });
+    }
+  };
+})();
+
+</script>
+<script>
+// Arrow Maze rules (no drawing here, so a bot can test them). Directions: 0 up, 1 right, 2 down, 3 left.
+// An arrow is a snake: a path of 1 to 40 cells from tail to head. It flies out head first, in the direction of its last step,
+// but only if every cell between the head and the edge of the board is empty.
+(function (root) {
+  const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+  const STYLES = { spiral: { noise: 1, extra: 0 }, mixed: { noise: 2, extra: 1 }, scattered: { noise: 4, extra: 2 } };
+
+  // Solvable by construction. Arrows are added in the REVERSE of the order they will leave: the first one added leaves last.
+  // A new arrow gets a head whose line to the edge holds no arrow added so far, so it can leave before all of them.
+  // Seeds go from the middle outwards (with some noise), and a body stays near its own ring of the board, so later arrows keep a clear way out.
+  function generate(N, o, rand) {
+    o = o || {}; rand = rand || Math.random;
+    const sty = STYLES[o.style] || STYLES.mixed, maxLen = Math.max(1, Math.min(60, o.maxLen || 40));
+    const noise = o.noise == null ? sty.noise : o.noise, extra = o.extra == null ? sty.extra : o.extra, density = o.density == null ? 1 : o.density;
+    const occ = new Int16Array(N * N).fill(-1), arrows = [], c = (N - 1) / 2;
+    const stamp = new Int32Array(N * N); let st = 0;                       // stamp[k] === st: cell k is used or forbidden for the arrow being built
+    const ringOf = k => Math.max(Math.abs((k % N) - c), Math.abs(Math.floor(k / N) - c));
+    const cells = [];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (rand() <= density) cells.push({ i: y * N + x, key: Math.max(Math.abs(x - c), Math.abs(y - c)) + rand() * noise });
+    cells.sort((a, b) => a.key - b.key);
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+    function tryPlace(seed, L, lim) {                                       // seed = the head cell
+      const sx = seed % N, sy = Math.floor(seed / N); let fallback = null;
+      for (const d of shuffle([0, 1, 2, 3])) {
+        st++; let X = sx + DX[d], Y = sy + DY[d], ok = true;
+        while (X >= 0 && Y >= 0 && X < N && Y < N) { const k = Y * N + X; if (occ[k] >= 0) { ok = false; break; } stamp[k] = st; X += DX[d]; Y += DY[d]; }
+        if (!ok) continue;                                                 // something already placed is in the way
+        if (L >= 2) { const bx = sx - DX[d], by = sy - DY[d]; if (bx < 0 || by < 0 || bx >= N || by >= N || occ[by * N + bx] >= 0 || ringOf(by * N + bx) > lim) { if (fallback === null) fallback = d; continue; } }
+        stamp[seed] = st; const path = [seed];
+        if (L >= 2) {
+          let best = null, budget = 600; const cur = [];
+          const dfs = (px, py, pd) => {                                    // the next body cell is (px,py); we arrived there moving in direction pd
+            if (budget-- <= 0) return true;
+            if (px < 0 || py < 0 || px >= N || py >= N) return false;
+            const k = py * N + px; if (occ[k] >= 0 || stamp[k] === st || ringOf(k) > lim) return false;
+            stamp[k] = st; cur.push(k);
+            if (!best || cur.length > best.length) best = cur.slice();
+            let done = cur.length + 1 >= L;
+            if (!done) {
+              const es = shuffle([0, 1, 2, 3].filter(e => e !== (pd + 2) % 4));
+              if (rand() < 0.6) { const i = es.indexOf(pd); if (i > 0) { es.splice(i, 1); es.unshift(pd); } }   // likes to go straight on
+              for (const e of es) if (dfs(px + DX[e], py + DY[e], e)) { done = true; break; }
+            }
+            if (!done) { stamp[k] = 0; cur.pop(); }                       // free the cell again for other branches
+            return done;
+          };
+          dfs(sx - DX[d], sy - DY[d], (d + 2) % 4);
+          if (best) for (const k of best) path.push(k);
+        }
+        path.reverse();                                                    // tail ... head
+        return { cells: path, d, alive: true };
+      }
+      if (fallback !== null) return { cells: [seed], d: fallback, alive: true };   // no direction had room behind the head: a one-cell arrow
+      return null;
+    }
+    const lenFor = () => 2 + Math.floor(Math.pow(rand(), 1.5) * (maxLen - 1));
+    const add = a => { const id = arrows.length; arrows.push(a); for (const k of a.cells) occ[k] = id; };
+    for (const { i } of cells) { if (occ[i] >= 0) continue; const a = tryPlace(i, maxLen === 1 ? 1 : lenFor(), ringOf(i) + extra); if (a) add(a); }
+    for (let i = 0; i < N * N; i++) if (occ[i] < 0 && rand() <= Math.max(density, .5)) { const a = tryPlace(i, 1 + Math.floor(rand() * Math.min(3, maxLen)), 99); if (a) add(a); }   // fill leftover holes
+    return { N, arrows, occ, left: arrows.length, total: arrows.length };
+  }
+  function newGame(o) {
+    o = o || {};
+    const N = Math.max(4, Math.min(60, o.N || 20)), g = generate(N, o, o.rand || Math.random);
+    g.lives = o.lives == null ? 5 : o.lives; g.maxLives = g.lives;       // Infinity = unlimited
+    g.mistakes = 0; g.moves = 0; g.hints = 0; g.over = false; g.won = false; g.hist = [];
+    return g;
+  }
+  const headOf = (g, id) => { const a = g.arrows[id]; return a.cells[a.cells.length - 1]; };
+  // id of the first arrow in the way of arrow `id`, or -1 when its line to the edge is clear
+  function blocker(g, id) {
+    const a = g.arrows[id], N = g.N, h = headOf(g, id);
+    let X = (h % N) + DX[a.d], Y = Math.floor(h / N) + DY[a.d];
+    while (X >= 0 && Y >= 0 && X < N && Y < N) { const o = g.occ[Y * N + X]; if (o >= 0) return o; X += DX[a.d]; Y += DY[a.d]; }
+    return -1;
+  }
+  const isFree = (g, id) => g.arrows[id].alive && blocker(g, id) < 0;
+  function freeList(g) { const r = []; for (let id = 0; id < g.arrows.length; id++) if (isFree(g, id)) r.push(id); return r; }
+  // click an arrow. ok:true = it flew off. ok:false = blocked (costs a life). ok:null = nothing happened.
+  function click(g, id) {
+    if (g.over || g.won || id == null || id < 0 || id >= g.arrows.length || !g.arrows[id].alive) return { ok: null };
+    const b = blocker(g, id);
+    if (b >= 0) {
+      g.mistakes++; if (g.lives !== Infinity) g.lives--;
+      if (g.lives <= 0) g.over = true;
+      return { ok: false, by: b, over: g.over };
+    }
+    const a = g.arrows[id]; a.alive = false; for (const k of a.cells) g.occ[k] = -1;
+    g.hist.push(id); g.left--; g.moves++;
+    if (g.left === 0) g.won = true;
+    return { ok: true, id, won: g.won };
+  }
+  function undo(g) {
+    if (!g.hist.length || g.over) return null;
+    const id = g.hist.pop(), a = g.arrows[id]; a.alive = true; for (const k of a.cells) g.occ[k] = id; g.left++; g.moves--; g.won = false; return id;
+  }
+  function hint(g, rand) { const f = freeList(g); if (!f.length) return -1; g.hints++; return f[Math.floor((rand || Math.random)() * f.length)]; }
+  const api = { generate, newGame, blocker, isFree, freeList, click, undo, hint, headOf, DX, DY, STYLES };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.AM = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* Chapter 64, Arrow Maze. Rules and puzzle maker are in sim.js (AM, tested by a bot); this file is drawing, input and sound. Written by Claude (AI). */
+(() => {
+const { $, store, ui, canvas, loop, sfx, settings, input } = KIT;
+const S = store('kevinhyhau.ch64.v2', { dark: true, sound: true, N: '20', maxLen: '40', style: 'mixed', lives: '5', assist: false, best: {} }), st = S.st;
+ui.theme($('themeBtn'), st, S.save);
+const A = sfx(() => st.sound), O = ui.overlays(['ovEnd']);
+const W = 800, C = canvas($('cv'), W, W), ctx = C.ctx;
+const DX = AM.DX, DY = AM.DY, HOVER = '#f59e0b', BAD = '#f87171';
+let g, cell = 40, fly = [], shakes = [], flash = null, hintId = -1, hintT = 0, hov = -1, secs = 0, running = false, streak = 0, msgT = 0;
+
+const sizes = [6, 8, 10, 12, 15, 20, 25, 30, 40].map(n => [String(n), n + ' × ' + n + (n === 20 ? ' (default)' : '')]);
+const P = settings([
+  { id: 'N', label: 'Board size', type: 'select', options: sizes, def: '20' },
+  { id: 'maxLen', label: 'Longest arrow (squares)', type: 'select', options: [['5', '5'], ['10', '10'], ['20', '20'], ['40', '40 (default)']], def: '40' },
+  { id: 'style', label: 'Layout', type: 'select', options: [['spiral', 'Spiral (neat rings)'], ['mixed', 'Mixed (default)'], ['scattered', 'Scattered']], def: 'mixed' },
+  { id: 'lives', label: 'Lives', type: 'select', options: [['3', '3'], ['5', '5 (default)'], ['10', '10'], ['inf', 'Unlimited']], def: '5' },
+  { id: 'assist', label: 'Show which arrows are free', type: 'check', def: false },
+  { id: 'sound', label: 'Sound', type: 'check', def: true }
+], st, $('panel'), id => { S.save(); if (id !== 'sound' && id !== 'assist') start(); });
+
+const key = () => g.N + '_' + st.maxLen + '_' + st.style;
+const best = () => st.best[key()];
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const say = (t, ms) => { $('msg').textContent = t; clearTimeout(msgT); if (ms) msgT = setTimeout(() => $('msg').textContent = '', ms); };
+const ink = () => document.documentElement.dataset.theme === 'light' ? '#1e293b' : '#cbd5e1';
+
+function start() {
+  g = AM.newGame({ N: +st.N, maxLen: +st.maxLen, style: st.style, lives: st.lives === 'inf' ? Infinity : +st.lives });
+  cell = W / g.N; fly = []; shakes = []; flash = null; hintId = -1; hov = -1; secs = 0; running = false; streak = 0;
+  O.hideAll(); say('Click an arrow whose way out is clear.'); hud();
+}
+function hud() {
+  $('left').textContent = g.left + ' / ' + g.total;
+  $('lives').textContent = g.lives === Infinity ? '∞' : '♥'.repeat(Math.max(0, g.lives)) + '♡'.repeat(Math.max(0, g.maxLives - g.lives));
+  $('time').textContent = fmt(secs); $('best').textContent = best() != null ? fmt(best()) : '-';
+}
+const cx = k => (k % g.N + .5) * cell, cy = k => (Math.floor(k / g.N) + .5) * cell;
+
+// one arrow: a thick rounded line through the points, and a triangle head at the last point pointing in direction d
+function drawSnake(pts, d, col, alpha, dx0, dy0) {
+  ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha; ctx.strokeStyle = col; ctx.fillStyle = col;
+  ctx.translate(dx0 || 0, dy0 || 0);
+  ctx.lineWidth = cell * .30; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const h = pts[pts.length - 1];
+  const line = pts.length > 1 ? pts : [[h[0] - DX[d] * cell * .35, h[1] - DY[d] * cell * .35], h];
+  ctx.beginPath(); line.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+  const px = -DY[d], py = DX[d], tip = cell * .56, half = cell * .40;
+  ctx.beginPath(); ctx.moveTo(h[0] + DX[d] * tip, h[1] + DY[d] * tip);
+  ctx.lineTo(h[0] + px * half, h[1] + py * half); ctx.lineTo(h[0] - px * half, h[1] - py * half); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+const ptsOf = id => g.arrows[id].cells.map(k => [cx(k), cy(k)]);
+
+function draw() {
+  ctx.clearRect(0, 0, W, W);
+  const base = ink(), shk = new Map(shakes.map(s => [s.id, s]));
+  for (let id = 0; id < g.arrows.length; id++) {
+    const a = g.arrows[id]; if (!a.alive) continue;
+    let col = base; const s = shk.get(id);
+    if (st.assist && AM.isFree(g, id)) col = HOVER;
+    if (id === hov) col = HOVER;
+    if (flash && flash.by === id) col = BAD;
+    if (s) col = BAD;
+    if (id === hintId) col = Math.sin(hintT * 10) > 0 ? HOVER : base;
+    drawSnake(ptsOf(id), a.d, col, 1, s ? Math.sin(s.t * 60) * cell * .12 * (1 - s.t / .45) : 0, 0);
+  }
+  for (const f of fly) {                                     // an arrow sliding out: the window [a, a + L - 1] of its path
+    const pts = [], at = s => { const i = Math.min(f.pts.length - 2, Math.floor(s)), r = s - i, p = f.pts[i], q = f.pts[i + 1]; return [p[0] + (q[0] - p[0]) * r, p[1] + (q[1] - p[1]) * r]; };
+    const s0 = f.a, s1 = f.a + f.L - 1; pts.push(at(s0));
+    for (let v = Math.ceil(s0 + 1e-9); v < s1 - 1e-9; v++) pts.push(f.pts[v]);
+    pts.push(at(s1)); drawSnake(pts, f.d, base, 1);
+  }
+}
+function update(dt) {
+  if (running && !g.won && !g.over) { secs += dt; $('time').textContent = fmt(secs); }
+  for (const f of fly) { f.v = Math.min(f.v + 260 * dt, 90); f.a += f.v * dt; }
+  fly = fly.filter(f => f.a < f.end);
+  for (const s of shakes) s.t += dt; shakes = shakes.filter(s => s.t < .45);
+  if (flash) { flash.t -= dt; if (flash.t <= 0) flash = null; }
+  if (hintId >= 0) { hintT += dt; if (hintT > 2.4) hintId = -1; }
+}
+const L = loop(update, draw); L.start();
+// KIT.loop pauses itself when the tab is hidden and stays paused until told otherwise. This game has no Play button to do that,
+// so it resumes by itself when the tab is shown again (without this, arrows froze on screen after switching tabs once).
+document.addEventListener('visibilitychange', () => { if (!document.hidden) L.paused = false; });
+
+function launch(id) {                                        // start the slide-out animation for arrow id (already removed from the board)
+  const a = g.arrows[id], n = a.cells.length, h = a.cells[n - 1], hx = h % g.N, hy = Math.floor(h / g.N), d = a.d;
+  const ahead = d === 0 ? hy : d === 1 ? g.N - 1 - hx : d === 2 ? g.N - 1 - hy : hx;
+  const pts = ptsOf(id); for (let k = 1; k <= ahead + n + 3; k++) pts.push([cx(h) + DX[d] * cell * k, cy(h) + DY[d] * cell * k]);
+  fly.push({ pts, L: n, d, a: 0, v: 8, end: n - 1 + ahead + 3 });
+}
+function clickId(id) {
+  if (!g || g.over || g.won || id == null || id < 0) return;
+  const r = AM.click(g, id);
+  if (r.ok === null) return;
+  running = true; hintId = -1;
+  if (r.ok) {
+    launch(id); streak++;
+    A.beep(420 + Math.min(streak, 12) * 35, .07, 'triangle', .1);
+    if (r.won) win(); else say(streak >= 8 ? streak + ' in a row!' : '', 800);
+  } else {
+    streak = 0; shakes.push({ id, t: 0 }); flash = { by: r.by, t: 1.1 };
+    A.beep(130, .22, 'sawtooth', .13); say('Blocked! The arrow flashing red is in the way.', 2200);
+    if (r.over) lose();
+  }
+  hud();
+}
+function win() {
+  const first = g.hints === 0 && (best() == null || secs < best());
+  if (first) { st.best[key()] = Math.round(secs * 10) / 10; S.save(); }
+  $('endH').textContent = 'Cleared! 🎉';
+  $('endTxt').textContent = `Time ${fmt(secs)}  ·  ${g.mistakes} mistake${g.mistakes === 1 ? '' : 's'}  ·  ${g.hints} hint${g.hints === 1 ? '' : 's'}` + (first ? '  ·  New best!' : g.hints ? '  ·  (best time counts only games without hints)' : '');
+  setTimeout(() => { O.show('ovEnd'); A.beep(660, .12, 'triangle', .12); A.beep(880, .2, 'triangle', .12, .12); }, 700);
+}
+function lose() {
+  $('endH').textContent = 'Out of lives';
+  $('endTxt').textContent = `${g.total - g.left} of ${g.total} arrows cleared  ·  ${fmt(secs)}`;
+  setTimeout(() => { O.show('ovEnd'); A.slide(300, 70, .5, 'sawtooth', .12); }, 700);
+}
+const cellAt = p => { const x = Math.floor(p.x / cell), y = Math.floor(p.y / cell); return x < 0 || y < 0 || x >= g.N || y >= g.N ? -1 : y * g.N + x; };
+const idAt = p => { const k = cellAt(p); return k < 0 ? -1 : g.occ[k]; };
+input.pointer($('cv'), { down(p) { clickId(idAt(p)); }, move(p, e) { if (e.pointerType === 'mouse') hov = idAt(p); } }, C.pos);
+$('cv').addEventListener('pointerleave', () => hov = -1);
+function doUndo() { const id = AM.undo(g); if (id != null) { running = true; fly = []; hud(); A.beep(300, .06, 'sine', .08); say('Arrow put back.', 900); } }
+function doHint() { if (g.over || g.won) return; const id = AM.hint(g); if (id >= 0) { hintId = id; hintT = 0; say('The flashing arrow can go now.', 1800); } }
+input.keys({ z: 0 }, doUndo); input.keys({ h: 0 }, doHint); input.keys({ n: 0 }, start);
+ui.actions(document.body, { again: start, undo: doUndo, hint: doHint });
+KIT.hook({ get g() { return g; }, start, clickId, get secs() { return secs; }, get cell() { return cell; }, get flyCount() { return fly.length; }, st });
+start();
+})();
+
+</script>
+<script src="../../nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chapter 68 · Furious Kingdoms</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#120d10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Furious">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="../style.css">
+<style>
+/* Fallback copy of the site variables, so the page still looks right without ../style.css */
+:root{
+  --bg:#0d1117; --fg:#e6edf3; --accent:#e0b050; --accent-light:#fbbf24; --border:#181C22;
+  --font:"Inter","Segoe UI",sans-serif;
+  --panel:rgba(255,255,255,.05); --panel2:rgba(255,255,255,.08);
+  --muted:#8b98a9; --line:rgba(255,255,255,.1); --shadow:0 4px 20px rgba(0,0,0,.2);
+}
+:root[data-theme="light"]{
+  --bg:#f6f8fa; --fg:#1f2328; --accent-light:#b45309; --border:#d8dee4;
+  --panel:rgba(0,0,0,.035); --panel2:rgba(0,0,0,.07); --muted:#59636e; --line:rgba(0,0,0,.13);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.6;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:2rem;transition:background .25s,color .25s}
+@media(max-width:600px){body{padding:1rem}}
+header{text-align:center;margin-bottom:1.5rem}
+header h1{font-size:2.4rem;color:var(--accent);margin-bottom:.25rem}
+header h2.ch{font-size:1.6rem;color:var(--accent);margin-bottom:.25rem}
+header p{color:var(--accent-light);font-weight:500}
+.tools{margin-top:.8rem}
+main{width:100%;max-width:var(--main-w,560px);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.2rem;box-shadow:var(--shadow);text-align:left}
+@media(max-width:600px){main{padding:.8rem}}
+footer{width:100%;max-width:1100px;margin-top:auto;padding:1.5rem 0 0;font-size:.9rem;color:var(--muted);border-top:1px solid var(--border);text-align:center}
+footer a{color:var(--accent-light)}
+.copyright{font-size:.8rem;opacity:.7;margin:.5rem 0}
+.credit{font-size:.82rem;opacity:.85;max-width:760px;margin:.6rem auto}
+.btn{appearance:none;display:inline-block;border:1px solid var(--line);background:var(--panel2);color:var(--fg);padding:.5rem 1rem;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn.primary{background:var(--accent);color:#000;border-color:transparent}
+.btn.sm{padding:.3rem .7rem;font-size:14px}
+.hint{margin-top:.8rem;font-size:.9rem;color:var(--muted);text-align:center}
+/* overlay card: put inside a position:relative game area */
+.ov{position:absolute;inset:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(238,228,218,.72);z-index:5;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
+:root[data-theme="dark"] .ov{background:rgba(13,17,23,.78)}
+.ov.show{opacity:1;pointer-events:auto}
+.ov h3{font-size:clamp(28px,8vw,46px);color:var(--accent);margin:0}
+.ov p{margin:0;color:var(--fg)}
+/* settings panel rows (KIT.settings) */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:.25rem 0;font-size:14px}
+.set-row input[type=range]{width:55%}
+/* toast */
+.kit-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--line);color:var(--fg);padding:.5rem 1rem;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;backdrop-filter:blur(6px)}
+.kit-toast.show{opacity:1;transform:translateX(-50%)}
+/* the site's body fade-in leaves a transform behind (breaks fixed/fullscreen children): use opacity only */
+body{animation:kitFade .8s ease-in forwards}
+@keyframes kitFade{from{opacity:0}to{opacity:1}}
+:root{--main-w:1000px}
+main{padding:.6rem}
+#gameFrame{width:100%;height:760px;border:0;display:block;border-radius:8px;background:#120d10}
+html.app{overscroll-behavior:none}
+html.app header h1,html.app header p,html.app header br{display:none}
+html.app header h2.ch{font-size:1.1rem;margin:0}
+html.app footer p:not(.credit){display:none}
+.hint{margin:.6rem 0 0}
+</style>
+<script>if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('app');</script>
+</head>
+<body>
+<header>
+  <h1>Kevin HY Hau - Hello World 👋 </h1><br>
+  <h2 class="ch">Furious Kingdoms 烈国</h2>
+  <p>Chapter 68 · A 2D weapon fighting game: ten animal generals with ancient Chinese weapons, three battlegrounds, play the computer or a friend</p>
+  <div class="tools"><button class="btn" id="themeBtn" type="button" title="Switch light / dark">🌙 Dark</button></div>
+</header>
+<main>
+<iframe id="gameFrame" src="game.html" title="Furious Kingdoms" allow="autoplay; fullscreen"></iframe>
+<p class="hint">Keyboard: P1 <b>A D W S</b> + <b>F G H J R T</b>, P2 arrow keys + <b>, . / ; M '</b>. On a phone, use the on-screen buttons and turn sideways. Click the game once if the keys do not respond.</p>
+<div id="iosHint" class="hint" style="display:none">📲 To install: tap Share, then “Add to Home Screen”.</div>
+<button class="btn sm" id="installBtn" style="display:none;margin:.5rem auto" type="button">Install app</button>
+</main>
+<footer>
+  <p>🚀 Built and deployed by <strong>Kevin Hon Yin Hau</strong> </p>
+  <p>
+    <a href="https://www.linkedin.com/in/kevin-hon-yin-h-799a1413/">Linkedin</a>
+    <br>
+    <a href="../index.html">Home</a>
+  </p>
+  <p class="credit">🤖 This chapter was written entirely by Claude, an AI assistant made by Anthropic, at Kevin's request. The animal generals, weapons, fighting moves, cloth physics, stages and sounds are Claude's own work; the genre is inspired by classic 2D fighters and Soul Calibur, with no characters or art taken from them.</p>
+  <p class="copyright">© 2026 Kevin HY Hau. All rights reserved.</p>
+</footer>
+<script>
+(function(){var f=document.getElementById('gameFrame');
+addEventListener('message',function(e){if(e.source!==f.contentWindow||!e.data||e.data.ff!=='h')return;f.style.height=Math.max(420,Math.ceil(e.data.h))+'px';});
+f.addEventListener('load',function(){try{f.contentWindow.focus();}catch(_){}});
+document.addEventListener('keydown',function(e){if(/^(Arrow|Space)/.test(e.code)&&document.activeElement===f)e.preventDefault();});
+})();
+</script>
+<script>
+/* theme switch, offline support and the install button (the same as the other chapters) */
+(function () {
+  var K = 'kevinhyhau.furious.theme', btn = document.getElementById('themeBtn'), dark = true;
+  try { dark = localStorage.getItem(K) !== 'light'; } catch (e) { }
+  function apply() { document.documentElement.dataset.theme = dark ? 'dark' : 'light'; if (btn) btn.textContent = dark ? '🌙 Dark' : '☀️ Light'; }
+  if (btn) btn.onclick = function () { dark = !dark; apply(); try { localStorage.setItem(K, dark ? 'dark' : 'light'); } catch (e) { } };
+  apply();
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent), app = matchMedia('(display-mode: standalone)').matches || navigator.standalone, hint = document.getElementById('iosHint'), ib = document.getElementById('installBtn'), deferred = null;
+  if (hint && ios && !app) hint.style.display = '';
+  if (ib) { addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; ib.style.display = ''; }); ib.onclick = function () { if (!deferred) return; deferred.prompt(); deferred = null; ib.style.display = 'none'; }; addEventListener('appinstalled', function () { ib.style.display = 'none'; }); }
+})();
+</script>
+<script src="../nav.js"></script>
+</body>
+</html>

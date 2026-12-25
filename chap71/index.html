@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chapter 71 · Football Chess 足球棋</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d5e2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Football Chess">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="../style.css">
+<style>
+/* Fallback copy of the site variables, so the page still looks right without ../style.css */
+:root{
+  --bg:#0d1117; --fg:#e6edf3; --accent:#f59e0b; --accent-light:#fbbf24; --border:#181C22;
+  --font:"Inter","Segoe UI",sans-serif;
+  --panel:rgba(255,255,255,.05); --panel2:rgba(255,255,255,.08);
+  --muted:#8b98a9; --line:rgba(255,255,255,.1); --shadow:0 4px 20px rgba(0,0,0,.2);
+}
+:root[data-theme="light"]{
+  --bg:#f6f8fa; --fg:#1f2328; --accent-light:#b45309; --border:#d8dee4;
+  --panel:rgba(0,0,0,.035); --panel2:rgba(0,0,0,.07); --muted:#59636e; --line:rgba(0,0,0,.13);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.6;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:2rem;transition:background .25s,color .25s}
+@media(max-width:600px){body{padding:1rem}}
+header{text-align:center;margin-bottom:1.5rem}
+header h1{font-size:2.4rem;color:var(--accent);margin-bottom:.25rem}
+header h2.ch{font-size:1.6rem;color:var(--accent);margin-bottom:.25rem}
+header p{color:var(--accent-light);font-weight:500}
+.tools{margin-top:.8rem}
+main{width:100%;max-width:var(--main-w,560px);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.2rem;box-shadow:var(--shadow);text-align:left}
+@media(max-width:600px){main{padding:.8rem}}
+footer{width:100%;max-width:1100px;margin-top:auto;padding:1.5rem 0 0;font-size:.9rem;color:var(--muted);border-top:1px solid var(--border);text-align:center}
+footer a{color:var(--accent-light)}
+.copyright{font-size:.8rem;opacity:.7;margin:.5rem 0}
+.credit{font-size:.82rem;opacity:.85;max-width:760px;margin:.6rem auto}
+.btn{appearance:none;display:inline-block;border:1px solid var(--line);background:var(--panel2);color:var(--fg);padding:.5rem 1rem;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn.primary{background:var(--accent);color:#000;border-color:transparent}
+.btn.sm{padding:.3rem .7rem;font-size:14px}
+.hint{margin-top:.8rem;font-size:.9rem;color:var(--muted);text-align:center}
+/* overlay card: put inside a position:relative game area */
+.ov{position:absolute;inset:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(238,228,218,.72);z-index:5;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
+:root[data-theme="dark"] .ov{background:rgba(13,17,23,.78)}
+.ov.show{opacity:1;pointer-events:auto}
+.ov h3{font-size:clamp(28px,8vw,46px);color:var(--accent);margin:0}
+.ov p{margin:0;color:var(--fg)}
+/* settings panel rows (KIT.settings) */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:.25rem 0;font-size:14px}
+.set-row input[type=range]{width:55%}
+/* toast */
+.kit-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--line);color:var(--fg);padding:.5rem 1rem;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;backdrop-filter:blur(6px)}
+.kit-toast.show{opacity:1;transform:translateX(-50%)}
+/* the site's body fade-in leaves a transform behind (breaks fixed/fullscreen children): use opacity only */
+body{animation:kitFade .8s ease-in forwards}
+@keyframes kitFade{from{opacity:0}to{opacity:1}}
+
+/* installed-app mode (opened from the home screen): game first, site chrome out of the way */
+html.app{overscroll-behavior:none}
+html.app body{padding-top:calc(.6rem + env(safe-area-inset-top));padding-bottom:calc(.6rem + env(safe-area-inset-bottom));padding-left:calc(.8rem + env(safe-area-inset-left));padding-right:calc(.8rem + env(safe-area-inset-right))}
+html.app header{margin-bottom:.6rem}
+html.app header h1,html.app header p,html.app header br{display:none}
+html.app header h2.ch{font-size:1.1rem;margin:0}
+html.app footer p:not(.credit){display:none}
+html.app footer{border-top:0;padding-top:.5rem}
+html{-webkit-tap-highlight-color:transparent}
+button,.btn{touch-action:manipulation}
+
+.twrap{display:flex;flex-direction:column;gap:8px}
+.thead{display:flex;gap:6px}
+.tstat{flex:1;text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 4px;min-width:0}
+.tstat small{display:block;font-size:10px;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tstat b{font-size:15px;color:var(--accent-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tmsg{min-height:2.6em;font-weight:700;font-size:14px;text-align:center}
+.tboardwrap{position:relative;width:100%;max-width:640px;margin:0 auto}
+.cv{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.tbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}.tbar .kl{color:var(--muted);font-size:13px}
+.tbar>span{display:inline-flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tbar .btn.on{background:var(--accent);color:#000;border-color:transparent}
+.rec{text-align:center;font-size:12.5px;color:var(--muted);min-height:1.2em}
+.rules{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:14px;line-height:1.55;text-align:left}
+.rules h2{margin:0 0 6px;font-size:18px;color:var(--accent-light)}
+.rules h3{margin:12px 0 4px;font-size:15px;color:var(--accent-light)}
+.rules p{margin:4px 0}.rules ul{margin:4px 0;padding-left:20px}.rules li{margin:3px 0}
+.cv.sh{cursor:pointer}
+@media (max-width:600px){body{padding:.7rem}main{padding:.55rem}}
+.moves{max-height:5.4em;overflow:auto;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.5}.moves b{color:var(--fg)}.moves i{font-style:normal;color:var(--accent-light)}
+.tpanel{margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--panel)}
+.tpanel select{max-width:58%}
+.vbar .btn.sm small{display:block;font-size:10.5px;font-weight:600;opacity:.75;line-height:1.1}
+.rules .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:6px 0}
+.rules .grid div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel)}
+.rules .grid b{color:var(--accent-light)}
+.rules table{border-collapse:collapse;font-size:13px;width:100%}.rules td,.rules th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.rules .tw{overflow-x:auto}
+
+:root{--main-w:620px}
+.cv{aspect-ratio:630/996;cursor:pointer}
+.tboardwrap{max-width:560px}
+#bEnd{font-size:16px;padding:.55rem 1.4rem}
+#bEnd:disabled{opacity:.35}
+.pens{position:absolute;left:6px;right:6px;bottom:6px;z-index:4;background:rgba(10,30,14,.88);color:#f2f7ee;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 12px;text-align:center;font-size:14px;line-height:1.4;backdrop-filter:blur(4px)}
+.pens h4{margin:0 0 4px;font-size:16px;color:#ffd54a}
+.pens .row{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:3px 0}
+.pens .row b{min-width:3.6em;text-align:right}
+.pens .k{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.55);font-size:11px;line-height:14px}
+.pens .k.g{background:#2fbf55;border-color:#2fbf55}
+.pens .k.x{background:#d23b2e;border-color:#d23b2e}
+.pens .ask{margin:6px 0 2px;font-weight:700}
+.pens .btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px}
+.pens .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+.pens .btn small{display:block;font-size:11px;font-weight:600;opacity:.8}
+.pens .btn.go{background:#ffd54a;color:#1a1a1a;border-color:transparent}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:12.5px;color:var(--muted)}
+</style>
+<!--dark-form-fix--><style id="dark-form-fix">
+/* Written by Claude (AI). Makes dropdown lists, text boxes and text selection readable in both themes. */
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"] select,:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] input:not([type]),:root[data-theme="dark"] input[type="text"],:root[data-theme="dark"] input[type="search"],
+:root[data-theme="dark"] input[type="number"],:root[data-theme="dark"] input[type="email"],:root[data-theme="dark"] input[type="url"],
+:root[data-theme="dark"] input[type="password"]{background-color:#1c2128;color:#e6edf3;border-color:rgba(255,255,255,.22)}
+:root[data-theme="dark"] option,:root[data-theme="dark"] optgroup{background-color:#1c2128;color:#e6edf3}
+:root[data-theme="dark"] option:checked,:root[data-theme="dark"] option:hover{background-color:#b45309;color:#fff}
+:root[data-theme="light"] select,:root[data-theme="light"] textarea,
+:root[data-theme="light"] input:not([type]),:root[data-theme="light"] input[type="text"],:root[data-theme="light"] input[type="search"],
+:root[data-theme="light"] input[type="number"],:root[data-theme="light"] input[type="email"],:root[data-theme="light"] input[type="url"],
+:root[data-theme="light"] input[type="password"]{background-color:#fff;color:#1f2328}
+:root[data-theme="light"] option,:root[data-theme="light"] optgroup{background-color:#fff;color:#1f2328}
+:root[data-theme="dark"] ::selection{background:#f59e0b;color:#111}
+:root[data-theme="light"] ::selection{background:#fcd34d;color:#111}
+select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #f59e0b;outline-offset:1px}
+</style><!--/dark-form-fix-->
+</head>
+<body>
+<header>
+  <h1>Kevin HY Hau - Hello World 👋 </h1><br>
+  <h2 class="ch">Football Chess · 足球棋</h2>
+  <p>Chapter 71 · The Hong Kong and Chinese football board game of the 1980s. Eleven players a side on a big grid, four moves a turn, pass and shoot in straight lines, and a penalty shoot-out if nobody scores. Against the computer, a friend on this screen, or a friend online</p>
+  <div class="tools"><button class="btn" id="themeBtn" type="button" title="Switch light / dark">🌙 Dark</button></div>
+</header>
+<main>
+<div class="twrap">
+  <div class="thead">
+    <div class="tstat"><small>TURN</small><b id="s1">Red</b></div>
+    <div class="tstat"><small>SCORE</small><b id="s2">0–0</b></div>
+    <div class="tstat"><small>MOVES</small><b id="s3">0/4</b></div>
+    <div class="tstat"><small>CLOCK</small><b id="s4">1/40</b></div>
+  </div>
+  <div class="tmsg" id="msg">Your move</div>
+  <div class="tbar"><button class="btn primary" id="bEnd" data-act="end" type="button">✅ End turn</button></div>
+  <div class="tboardwrap" id="wrap">
+    <canvas id="cv" class="cv" aria-label="Football chess pitch"></canvas>
+    <div class="pens" id="pens" hidden></div>
+    <div class="ov" id="ovEnd"><h3 id="endH">Goal!</h3><p id="endP"></p><div class="tbar"><button class="btn primary" data-act="restart" type="button">Play again</button><button class="btn" data-act="closeov" type="button">Close</button></div></div>
+  </div>
+  <div class="tbar">
+    <button class="btn sm" id="bUndo" data-act="undo" type="button">↩ Undo</button>
+    <button class="btn sm" id="bHint" data-act="hint" type="button">💡 Hint</button>
+    <button class="btn sm" data-act="flip" type="button">🔃 Turn pitch</button>
+    <button class="btn sm" id="bNew" data-act="restart" type="button">🔄 New game</button>
+  </div>
+  <div class="tbar keep"><span class="kl">Play:</span><span id="oppBar"></span></div>
+  <div class="tbar keep"><span class="kl">Game:</span><span id="modeBar"></span></div>
+  <div class="tbar keep"><span class="kl">Length:</span><span id="lenBar"></span></div>
+  <div class="tbar"><span class="kl">Level:</span><span id="lvBar"></span></div>
+  <div class="tbar" id="colRow"><span class="kl">You are:</span><span id="colBar"></span></div>
+  <div class="moves" id="moves"></div>
+  <div class="rec" id="recLine"></div>
+  <div id="panel" class="tpanel"></div>
+  <div id="iosHint" class="hint" style="display:none">📲 To install: tap Share, then “Add to Home Screen”.</div>
+  <button class="btn sm" id="installBtn" style="display:none;margin:.5rem auto" type="button">Install app</button>
+
+  <section class="rules" id="rules">
+    <h2>📖 How to play Football Chess</h2>
+    <p><b>足球棋</b> was invented by <b>Zhang Chunsheng (張春生)</b>, who patented it in China in 1986, and boxed sets were sold in Hong Kong toy shops. It plays like a mix of football and Chinese chess: <b>nobody is ever captured</b>. You only move your players and kick the one ball. Put the ball into the other side's goal to win.</p>
+    <div class="grid">
+      <div><b>🔴 Red</b> defends the goal at the bottom and kicks off.</div>
+      <div><b>🔵 Blue</b> defends the goal at the top.</div>
+    </div>
+    <h3>The pitch and the teams</h3>
+    <ul>
+      <li>Players stand on the <b>crossing points</b> of 21 × 33 lines, like Chinese chess. The middle line is halfway, and the ball starts on the centre spot.</li>
+      <li>Each side has 11 players: <b>守 goalkeeper</b>, 4 <b>後 defenders</b>, 3 <b>前 midfielders</b>, 2 <b>邊 wingers</b> and a <b>中 centre forward</b>.</li>
+      <li>The goal is the <b>3 points in the middle</b> of each end line. The ball has to cross the line there.</li>
+    </ul>
+    <h3>A turn: up to 4 moves</h3>
+    <ul>
+      <li>Move <b>1 to 4 different players</b>, each once. Then tap <b>End turn</b> (after the 4th move the turn ends by itself).</li>
+      <li>A player moves like this:
+        <ul>
+          <li>Straight, 1 to 4 points.</li>
+          <li>One point diagonally (like the 士 advisor).</li>
+          <li>Two points diagonally (like the 象 elephant).</li>
+          <li>An L-shape (like the 馬 horse).</li>
+        </ul>
+        Nobody jumps over a player. A horse or elephant move is blocked by a player on the point it passes.</li>
+      <li><b>Wing lanes</b> are the outer 4 lines on each side. In them, outfield players may run <b>1 to 6 points</b> straight up or down.</li>
+    </ul>
+    <h3>Kicking and passing</h3>
+    <ul>
+      <li>Move a player <b>onto the ball</b> to kick it. Then pick where it goes. The kicker stays on the ball's point.</li>
+      <li>The ball flies in a <b>straight line</b>: across, up and down, or diagonally. It can go <b>any distance</b> while the line is clear. Up and down a wing lane it goes 1 to 8 points.</li>
+      <li>If the ball lands where another of your players can reach, use your next move to kick it again. That is a <b>pass</b>. Chains of passes use up your 4 moves.</li>
+      <li><b>Header:</b> inside the other side's small box, a kick may also jump an L-shape (1 across and 3 along). It flies over players.</li>
+      <li>A kick that reaches one of the 3 goal points is a <b>GOAL</b>. Be careful: you can score an own goal too.</li>
+    </ul>
+    <h3>Where players may go</h3>
+    <ul>
+      <li><b>Goalkeeper:</b> never leaves his own small box. Only he may stand in the goal mouth.</li>
+      <li><b>Defenders:</b> never go into the other side's big box.</li>
+      <li><b>Midfielders:</b> stay out of both small boxes.</li>
+      <li><b>Forwards</b> (wingers and centre forward): never drop back behind their own midfield line, the dashed line across their half.</li>
+      <li>Nobody walks into the other keeper's small box <b>without the ball</b>. You may only step in to kick it.</li>
+      <li>No more than <b>3 players of one side</b> around the ball (the 8 points next to it). The original game gives a free kick for that foul. Here the move is simply not allowed.</li>
+    </ul>
+    <h3>Winning</h3>
+    <ul>
+      <li><b>Golden goal:</b> the first goal wins. After 40 turns (20 each) with no goal, there is a penalty shoot-out.</li>
+      <li><b>Match:</b> two halves of 20 or 30 turns, kick-off again after every goal and at half time. The most goals wins. A draw goes to penalties.</li>
+    </ul>
+    <h3>Penalty shoot-out</h3>
+    <ul>
+      <li>Each side takes 5 kicks, in turn, then one each until one side is ahead.</li>
+      <li>The shooter picks <b>who</b> shoots. A <b>defender</b> shoots down the <b>middle</b>, a <b>midfielder</b> to the <b>left</b>, a <b>forward</b> to the <b>right</b>. In each 5 kicks you can use at most 4 defenders, 3 midfielders and 3 forwards.</li>
+      <li>At the same time the keeper picks <b>left, middle or right</b>. If he guesses the shooter's side, it is saved. Otherwise it's a goal.</li>
+      <li>Neither side sees the other's choice until both have picked. Online, the server keeps both choices sealed.</li>
+    </ul>
+    <h3>Playing here</h3>
+    <ul>
+      <li>Tap one of your players. Dots show where he can go. If he can reach the ball, the ball glows: tap it, then tap where to kick. Gold dots are shots on goal.</li>
+      <li>Players who have moved this turn are faded.</li>
+      <li><b>Pass and play</b>: two people share the screen. <b>2 players, online</b>: show a friend the QR code. You swap colours every rematch.</li>
+      <li>The computer: Easy is careless, Normal looks for shots and blocks yours, Hard looks further.</li>
+    </ul>
+    <h3>About these rules</h3>
+    <p>The rules here are from the inventor's description (Baidu Baike “足球棋”), with a few gaps filled in so a computer can referee:</p>
+    <ul>
+      <li>Fouls are made impossible instead of giving free kicks.</li>
+      <li>The ball cannot go out of play.</li>
+      <li>Only the keeper may stand in the goal mouth.</li>
+      <li>A game is measured in turns, not a 1-hour clock.</li>
+    </ul>
+  </section>
+</div>
+
+</main>
+<footer>
+  <p>🚀 Built and deployed by <strong>Kevin Hon Yin Hau</strong> </p>
+  <p>
+    <a href="https://www.linkedin.com/in/kevin-hon-yin-h-799a1413/">Linkedin</a>
+    <br>
+    <a href="../index.html">Home</a>
+  </p>
+  <p class="credit">🤖 This chapter was written entirely by Claude, an AI assistant made by Anthropic, at Kevin's request. Football Chess (足球棋) was invented by Zhang Chunsheng and patented in China in 1986 (patent 86201996). The rules come from his description on Baidu Baike. Where that description leaves gaps, Claude filled them in, as listed under “About these rules”. The pitch drawing, sounds, rules code and the computer player are Claude's own.</p>
+  <p class="copyright">© 2026 Kevin HY Hau. All rights reserved.</p>
+</footer>
+<script>
+/* KIT core: namespace + tiny helpers. Everything else hangs off window.KIT. */
+(function (g) {
+  const KIT = g.KIT = g.KIT || {};
+  KIT.$ = id => document.getElementById(id);
+  KIT.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  KIT.lerp = (a, b, t) => a + (b - a) * t;
+  /* setText: touch the DOM only when the text really changed */
+  KIT.setText = (el, v) => { v = String(v); if (el._t !== v) { el._t = v; el.textContent = v; } };
+  /* el('div', {class:'x'}, 'text') */
+  KIT.el = (tag, attrs, html) => { const e = document.createElement(tag); for (const k in (attrs || {})) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; };
+})(window);
+
+/* KIT.store: safe localStorage. Never throws. Merges saved data over defaults.
+   const S = KIT.store('kevinhyhau.ch15.v1', {best:0});  S.st.best = 5;  S.save(); */
+(function () {
+  KIT.store = function (key, defaults) {
+    const st = JSON.parse(JSON.stringify(defaults || {}));
+    try { Object.assign(st, JSON.parse(localStorage.getItem(key) || '{}')); } catch (e) {}
+    const save = () => { try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {} };
+    const reset = () => { try { localStorage.removeItem(key); } catch (e) {} };
+    return { st, save, reset };
+  };
+})();
+
+/* KIT.rng: seeded random numbers (mulberry32). Same seed = same sequence. */
+(function () {
+  const mulberry = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  KIT.rng = {
+    mulberry, hash,
+    fromString: s => mulberry(hash(String(s))),
+    /* daily(): everyone gets the same generator on the same (UTC) date */
+    dailySeed: (salt) => hash((salt || '') + new Date().toISOString().slice(0, 10)),
+    daily: salt => mulberry(KIT.rng.dailySeed(salt)),
+    int: (r, n) => Math.floor(r() * n),
+    pick: (r, arr) => arr[Math.floor(r() * arr.length)],
+    shuffle: (r, arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  };
+})();
+
+/* KIT.loop: requestAnimationFrame loop with a capped time step and auto-pause when the tab is hidden.
+   const L = KIT.loop((dt, t) => update(dt), dt => draw());  L.start();  L.paused = true; */
+(function () {
+  KIT.loop = function (update, draw, maxDt) {
+    maxDt = maxDt || 0.05; let last = 0, raf = 0, t = 0;
+    const L = { paused: false, running: false,
+      start() { if (L.running) return; L.running = true; last = performance.now(); raf = requestAnimationFrame(tick); },
+      stop() { L.running = false; cancelAnimationFrame(raf); } };
+    function tick(now) {
+      if (!L.running) return;
+      const dt = Math.min(maxDt, (now - last) / 1000); last = now;
+      if (!L.paused) { t += dt; update && update(dt, t); }
+      draw && draw(dt, t);
+      raf = requestAnimationFrame(tick);
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { L.paused = true; L.onHide && L.onHide(); } else { L.paused = false; last = performance.now(); } });   // coming back to the tab must un-freeze the loop (games keep their own pause state)
+    return L;
+  };
+})();
+
+/* KIT.canvas: fixed logical size on any screen + sharp on retina. KIT.cache: paint once, draw many times. */
+(function () {
+  /* const C = KIT.canvas(el, 960, 540);  C.ctx draws in 960x540 units whatever the real size is. Call C.fit() on resize. */
+  KIT.canvas = function (cv, W, H, maxDpr) {
+    const ctx = cv.getContext('2d'), C = { ctx, W, H, dpr: 1, fit };
+    function fit() {
+      const r = cv.getBoundingClientRect(); C.dpr = Math.min(maxDpr || 2, window.devicePixelRatio || 1);
+      cv.width = Math.round(r.width * C.dpr); cv.height = Math.round(r.height * C.dpr);
+      ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    }
+    fit(); window.addEventListener('resize', fit);
+    /* convert a pointer event to logical coordinates */
+    C.pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+    return C;
+  };
+  /* const bg = KIT.cache(960, 540, ctx => paintBackground(ctx));  then ctx.drawImage(bg, 0, 0) each frame */
+  KIT.cache = function (w, h, paint) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); return c;
+  };
+})();
+
+/* KIT.sfx: synthesised sounds, no files. AudioContext starts on the first tap (browsers require that).
+   const A = KIT.sfx(() => S.st.sound);   A.beep(440, .1, 'square', .15);  A.noise(.2, .2);  A.slide(800, 200, .3) */
+(function () {
+  KIT.sfx = function (isOn) {
+    let ac = null; const on = () => (isOn ? isOn() : true);
+    const get = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; };
+    ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, get, { once: true }));
+    const A = {
+      get ctx() { return ac; },
+      beep(f, d, type, vol, when) { if (!on()) return; const c = get(); if (!c) return; const t = c.currentTime + (when || 0), o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(vol == null ? .15 : vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02); },
+      slide(f1, f2, d, type, vol) { if (!on()) return; const c = get(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sawtooth'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d); g.gain.setValueAtTime(vol == null ? .12 : vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02); },
+      noise(d, vol) { if (!on()) return; const c = get(); if (!c) return; const n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+        for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = vol == null ? .2 : vol; s.connect(g).connect(c.destination); s.start(); }
+    };
+    return A;
+  };
+})();
+
+/* KIT.settings: one schema describes the whole settings panel, the saved data and the Randomise button.
+   schema item: {id, label, type:'range'|'check'|'select', min, max, step, options:[[value,label]], def, show:(st)=>bool}
+   const P = KIT.settings(schema, S.st, $('panel'), () => { S.save(); apply(); });  P.randomise(); P.refresh(); */
+(function () {
+  KIT.settings = function (schema, st, host, onChange) {
+    const rows = {};
+    schema.forEach(s => { if (st[s.id] === undefined) st[s.id] = s.def; });
+    /* clamp everything against the schema so bad saved data can't break the game */
+    function sanitise() { schema.forEach(s => {
+      if (s.type === 'range') st[s.id] = KIT.clamp(+st[s.id] || 0, s.min, s.max);
+      else if (s.type === 'check') st[s.id] = !!st[s.id];
+      else if (s.type === 'select' && !s.options.some(o => o[0] === st[s.id])) st[s.id] = s.def; }); }
+    sanitise();
+    schema.forEach(s => {
+      const row = KIT.el('label', { class: 'set-row' }); let inp;
+      row.appendChild(KIT.el('span', { class: 'set-name' }, s.label));
+      if (s.type === 'range') { inp = KIT.el('input', { type: 'range', min: s.min, max: s.max, step: s.step || 1 }); }
+      else if (s.type === 'check') { inp = KIT.el('input', { type: 'checkbox' }); }
+      else { inp = KIT.el('select', {}, s.options.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')); }
+      inp.addEventListener('input', () => { st[s.id] = s.type === 'check' ? inp.checked : s.type === 'range' ? +inp.value : inp.value; refresh(); onChange && onChange(s.id); });
+      row.appendChild(inp); host.appendChild(row); rows[s.id] = { row, inp, s };
+    });
+    function refresh() { sanitise(); schema.forEach(s => { const r = rows[s.id]; if (s.type === 'check') r.inp.checked = st[s.id]; else r.inp.value = st[s.id];
+      r.row.style.display = !s.show || s.show(st) ? '' : 'none'; }); }
+    function randomise(r) { r = r || Math.random; schema.forEach(s => { if (s.noRandom) return;
+      if (s.type === 'range') { const k = Math.round(r() * ((s.max - s.min) / (s.step || 1))); st[s.id] = s.min + k * (s.step || 1); }
+      else if (s.type === 'check') st[s.id] = r() < .5; else st[s.id] = s.options[Math.floor(r() * s.options.length)][0]; }); refresh(); onChange && onChange('*'); }
+    refresh();
+    return { refresh, randomise, reset() { schema.forEach(s => st[s.id] = s.def); refresh(); onChange && onChange('*'); } };
+  };
+})();
+
+/* KIT.ui: theme switch, toast, overlay cards, delegated button actions. */
+(function () {
+  const $ = KIT.$;
+  KIT.ui = {
+    /* theme(btn, st, save): st.dark true/false, toggled by a button */
+    theme(btn, st, save) {
+      const apply = () => { document.documentElement.dataset.theme = st.dark === false ? 'light' : 'dark'; btn.textContent = st.dark === false ? '☀️ Light' : '🌙 Dark'; };
+      btn.onclick = () => { st.dark = st.dark === false; apply(); save && save(); }; apply();
+    },
+    /* toast('Saved') - small message that fades away */
+    toast(msg, ms) {
+      let t = $('kitToast'); if (!t) { t = KIT.el('div', { id: 'kitToast', class: 'kit-toast' }); document.body.appendChild(t); }
+      t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms || 1800);
+    },
+    /* overlays(ids): show/hide cards that use class .ov  ->  O.show('ovWin'), O.hide('ovWin'), O.hideAll(), O.open('ovWin') */
+    overlays(ids) {
+      const O = { show(id) { $(id).classList.add('show'); }, hide(id) { $(id).classList.remove('show'); }, open: id => $(id).classList.contains('show'),
+        hideAll() { ids.forEach(i => $(i).classList.remove('show')); } };
+      return O;
+    },
+    /* actions(root, {again(){...}, home(){...}}): one click handler for every [data-act] button */
+    actions(root, table) {
+      root.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && table[b.dataset.act]) table[b.dataset.act](b, e); });
+    }
+  };
+})();
+
+/* KIT.input: keyboard table, swipe, and the test hook. */
+(function () {
+  KIT.input = {
+    /* keys({ArrowLeft:0, a:0}, v => move(v))  - one table, arrows and WASD share code. Ignores Ctrl/Cmd/Alt combos. */
+    keys(table, fn) {
+      window.addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key in table ? e.key : e.key.toLowerCase();
+        if (k in table) { e.preventDefault(); fn(table[k], e); } });
+    },
+    /* swipe(el, dir => ..., 24) - dir: 0 left, 1 up, 2 right, 3 down. Add CSS touch-action:none to el. */
+    swipe(el, fn, min) {
+      let sx = 0, sy = 0, down = false; min = min || 24;
+      el.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sy = e.clientY; });
+      window.addEventListener('pointerup', e => { if (!down) return; down = false; const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < min) return; fn(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 2) : (dy < 0 ? 1 : 3)); });
+      el.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+    },
+    /* pointer(el, {down(p,e), move(p,e), up(p,e)}) with positions in element pixels (or pass canvas helper C.pos) */
+    pointer(el, h, toPos) {
+      toPos = toPos || (e => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; });
+      el.addEventListener('pointerdown', e => h.down && h.down(toPos(e), e));
+      el.addEventListener('pointermove', e => h.move && h.move(toPos(e), e));
+      window.addEventListener('pointerup', e => h.up && h.up(toPos(e), e));
+    }
+  };
+  /* test hook: KIT.hook({move, newGame, get score(){...}}) -> window.__g  (bots and Playwright use this) */
+  KIT.hook = obj => { window.__g = obj; return obj; };
+})();
+
+/* KIT.pwa: make a page behave like an installed app.
+   KIT.pwa.register('sw.js')   offline support (needs https or localhost)
+   KIT.pwa.hint(el)            shows el on iPhone/iPad Safari when not installed ("Share, Add to Home Screen")
+   KIT.pwa.installButton(btn)  shows btn on Android/Chrome when the browser offers to install
+   When opened from the home screen the <html> gets class "app" (CSS hides the site header there). */
+(function () {
+  const ua = navigator.userAgent || '';
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  if (standalone) document.documentElement.classList.add('app');
+  let deferred = null;
+  KIT.pwa = {
+    ios, app: standalone,
+    register(url) { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => navigator.serviceWorker.register(url || 'sw.js').catch(() => {})); },
+    hint(el) { if (el && ios && !standalone) el.style.display = ''; },
+    installButton(btn) {
+      if (!btn) return;
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.style.display = ''; });
+      btn.addEventListener('click', () => { if (!deferred) return; deferred.prompt(); deferred = null; btn.style.display = 'none'; });
+      window.addEventListener('appinstalled', () => { btn.style.display = 'none'; });
+    }
+  };
+})();
+
+</script>
+
+<script src="../qrcode.js"></script>
+<script src="../online.js"></script>
+<script>
+/* Football Chess 足球棋 (Zhang Chunsheng, Chinese patent 86201996, 1986). The rules and the computer player, no drawing.
+   The pitch is 21 vertical lines (x 0..20) by 33 horizontal lines (y 0..32); pieces stand on the crossing points, like xiangqi.
+   Red (side 0) defends the bottom goal line y = 0 and attacks upwards; Green (side 1) defends y = 32.
+   A point is p = y * 21 + x. The goal mouths are 3 points wide (x 9..11), just behind each goal line: 700 + (x - 9) at the bottom, 710 + (x - 9) at the top.
+   A move is one number:  1 = end the turn;  (piece + 1) * 1e6 + to * 1000 + (ball target + 1, or 0 when the move is not a kick);
+   in a penalty shoot-out 10 + side * 3 + choice (shooter: 0 defender, 1 midfielder, 2 forward; keeper: 0 left, 1 straight, 2 right).
+   Online the server SEALS a shoot-out choice as 30 + side * 3 + ((choice + key) % 3), where only the server knows the key. */
+'use strict';
+const FB_W = 21, FB_H = 33, FB_N = FB_W * FB_H, FB_MID = 16, FB_CX = 10;
+const FB_ROLES = ['K', 'D', 'D', 'D', 'D', 'M', 'M', 'M', 'W', 'C', 'W'];           // piece i of a side: 0 keeper, 1-4 defenders, 5-7 midfielders, 8 / 10 wingers, 9 centre forward
+const FB_NAMES = { K: 'Goalkeeper 守門員', D: 'Defender 後衛', M: 'Midfielder 前衛', W: 'Winger 邊鋒', C: 'Centre forward 中鋒' };
+const FB_START = [[10, 1], [4, 6], [8, 6], [12, 6], [16, 6], [5, 10], [10, 10], [15, 10], [3, 14], [10, 14], [17, 14]];   // Red's own lines 2, 7, 11 and 15
+const FB_SHOT = ['Defender: straight', 'Midfielder: to the left', 'Forward: to the right'], FB_DIVE = ['Left', 'Straight', 'Right'];
+const FB_CAP = [4, 3, 3];                                                            // penalty takers per 5 kicks: 4 defenders, 3 midfielders, 3 forwards
+const FB_DIR = [1, 0, 2];                                                            // which way each kind of taker shoots (0 left, 1 straight, 2 right)
+const fbX = p => p % FB_W, fbY = p => (p / FB_W) | 0, fbP = (x, y) => y * FB_W + x;
+const fbIn = (x, y) => x >= 0 && x < FB_W && y >= 0 && y < FB_H;
+const fbLine = (s, y) => (s === 0 ? y + 1 : FB_H - y);                              // a side's own line number (1 = its goal line)
+const fbSmall = (s, x, y) => x >= 6 && x <= 14 && fbLine(s, y) <= 6;                // 小禁區 of side s
+const fbBig = (s, x, y) => x >= 3 && x <= 17 && fbLine(s, y) <= 8;                  // 大禁區 of side s
+const fbWing = x => x <= 3 || x >= 17;                                               // 邊路快速區
+const fbGoalOf = g => (g >= 710 ? 1 : 0);                                            // whose goal a goal point is in (the bottom one is Red's)
+const fbIsGoal = t => t >= 700;
+
+function fbNew(o) {
+  o = o || {}; const mode = o.mode === 'match' ? 'match' : 'golden', half = +o.half === 30 ? 30 : 20;
+  const S = { mode, half, px: [], py: [], ball: fbP(FB_CX, FB_MID), turn: 0, n: 0, moved: 0, turnNo: 0, score: [0, 0], kick0: 0, phase: 'play', pen: null, over: false, winner: -1, why: '', last: null, goal: null, ev: [] };
+  fbLineUp(S); return S;
+}
+function fbLineUp(S) {                                                               // everybody back to the starting points, ball on the centre spot
+  for (let s = 0; s < 2; s++) for (let i = 0; i < 11; i++) { const [x, y] = FB_START[i]; S.px[s * 11 + i] = s ? FB_W - 1 - x : x; S.py[s * 11 + i] = s ? FB_H - 1 - y : y; }
+  S.ball = fbP(FB_CX, FB_MID); S.n = 0; S.moved = 0; S.last = null;
+}
+const fbSide = i => (i < 11 ? 0 : 1), fbRole = i => FB_ROLES[i % 11];
+function fbOcc(S) { const o = new Int8Array(FB_N).fill(-1); for (let i = 0; i < 22; i++) o[fbP(S.px[i], S.py[i])] = i; return o; }
+function fbClone(S) { return { mode: S.mode, half: S.half, px: S.px.slice(), py: S.py.slice(), ball: S.ball, turn: S.turn, n: S.n, moved: S.moved, turnNo: S.turnNo, score: S.score.slice(), kick0: S.kick0, phase: S.phase, pen: S.pen ? JSON.parse(JSON.stringify(S.pen)) : null, over: S.over, winner: S.winner, why: S.why, last: S.last, goal: S.goal, ev: [], seed: S.seed }; }
+
+/* may piece i stand on (x, y)?  kick = it gets there by stepping onto the ball */
+function fbZoneOK(i, x, y, kick) {
+  const s = fbSide(i), o = 1 - s, r = fbRole(i);
+  if (r === 'K') return fbSmall(s, x, y);                                            // the keeper never leaves his small box
+  if (x >= 9 && x <= 11 && (y === 0 || y === FB_H - 1)) return false;               // the goal mouth itself is the keeper's alone
+  if (fbSmall(o, x, y) && !kick) return false;                                       // into the other keeper's box only with the ball
+  if (r === 'D') return !fbBig(o, x, y);                                             // defenders stay out of the other big box
+  if (r === 'M') return !fbSmall(s, x, y) && !fbSmall(o, x, y);                      // midfielders keep out of both small boxes
+  return fbLine(s, y) > 11;                                                          // forwards never drop back to their own midfield line
+}
+/* the points piece i could step to: [to, isKick] (does not check the "3 round the ball" rule) */
+function fbSteps(S, i, occ) {
+  const out = [], x0 = S.px[i], y0 = S.py[i], r = fbRole(i), ball = S.ball, bx = fbX(ball), by = fbY(ball);
+  const free = (x, y) => fbIn(x, y) && occ[fbP(x, y)] < 0 && !(x === bx && y === by);
+  const add = (x, y) => { if (!fbIn(x, y) || occ[fbP(x, y)] >= 0) return; const k = x === bx && y === by; if (fbZoneOK(i, x, y, k)) out.push([fbP(x, y), k]); };
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {                      // straight 1-4 (1-6 up and down a wing lane)
+    const max = dy && r !== 'K' && fbWing(x0) ? 6 : 4;
+    for (let k = 1; k <= max; k++) { const x = x0 + dx * k, y = y0 + dy * k; if (!fbIn(x, y) || occ[fbP(x, y)] >= 0) break; add(x, y); if (x === bx && y === by) break; }
+  }
+  for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    add(x0 + dx, y0 + dy);                                                            // 士: one step diagonally
+    if (free(x0 + dx, y0 + dy)) add(x0 + 2 * dx, y0 + 2 * dy);                        // 象: two steps diagonally, the middle point empty
+  }
+  for (const [dx, dy] of [[1, 2], [-1, 2], [1, -2], [-1, -2], [2, 1], [2, -1], [-2, 1], [-2, -1]]) {   // 馬: the leg next to it must be empty
+    const lx = Math.abs(dx) === 2 ? x0 + dx / 2 : x0, ly = Math.abs(dy) === 2 ? y0 + dy / 2 : y0;
+    if (free(lx, ly)) add(x0 + dx, y0 + dy);
+  }
+  return out;
+}
+/* where a ball kicked from point b can go: straight lines (any length while clear; 1-8 up and down a wing lane), into a goal mouth, and headers in the box (a header flies over players) */
+function fbBallTargets(S, b, kicker, occ) {
+  const out = [], bx = fbX(b), by = fbY(b), s = fbSide(kicker);
+  const freeP = (x, y) => fbIn(x, y) && occ[fbP(x, y)] < 0;
+  const goalAt = (x, y) => (y === -1 && x >= 9 && x <= 11 ? 700 + x - 9 : y === FB_H && x >= 9 && x <= 11 ? 710 + x - 9 : -1);
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const max = !dx && fbWing(bx) ? 8 : 99;
+    for (let k = 1; k <= max; k++) {
+      const x = bx + dx * k, y = by + dy * k, g = goalAt(x, y);
+      if (g >= 0) { out.push(g); break; }
+      if (!freeP(x, y)) break; out.push(fbP(x, y));
+    }
+  }
+  if (fbSmall(1 - s, bx, by)) for (const [dx, dy] of [[1, 3], [-1, 3], [1, -3], [-1, -3], [3, 1], [3, -1], [-3, 1], [-3, -1]]) {   // 頭球: the 目 diagonal
+    const x = bx + dx, y = by + dy, g = goalAt(x, y); if (g >= 0) out.push(g); else if (freeP(x, y)) out.push(fbP(x, y));
+  }
+  return out;
+}
+function fbCrowd(S, s, occ, ball) {                                                   // own players on the 8 points round the ball
+  const bx = fbX(ball), by = fbY(ball); let k = 0;
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { if (!dx && !dy) continue; const x = bx + dx, y = by + dy; if (fbIn(x, y)) { const q = occ[fbP(x, y)]; if (q >= 0 && fbSide(q) === s) k++; } }
+  return k;
+}
+const fbEnc = (i, to, bt) => (i + 1) * 1e6 + to * 1000 + (bt === undefined || bt < 0 ? 0 : bt + 1);
+const fbDec = m => ({ i: Math.floor(m / 1e6) - 1, to: Math.floor(m / 1000) % 1000, bt: (m % 1000) - 1 });
+
+/* every legal move now (the shoot-out has its own) */
+function fbLegal(S) {
+  if (S.over) return [];
+  if (S.phase === 'pens') { const out = []; for (const s of [0, 1]) if (S.pen.ch[s] === null) for (const c of fbPenOptions(S, s)) out.push(10 + s * 3 + c); return out; }
+  const out = [], s = S.turn, occ = fbOcc(S);
+  if (S.n < 4) for (let k = 0; k < 11; k++) {
+    const i = s * 11 + k; if (S.moved & (1 << k)) continue;
+    for (const [to, kick] of fbSteps(S, i, occ)) {
+      const p0 = fbP(S.px[i], S.py[i]);
+      if (!kick) { occ[p0] = -1; occ[to] = i; if (fbCrowd(S, s, occ, S.ball) <= 3) out.push(fbEnc(i, to)); occ[to] = -1; occ[p0] = i; continue; }
+      occ[p0] = -1; occ[to] = i;                                                     // the kicker stands where the ball was
+      for (const bt of fbBallTargets(S, to, i, occ)) if (fbIsGoal(bt) || fbCrowd(S, s, occ, bt) <= 3) out.push(fbEnc(i, to, bt));
+      occ[to] = -1; occ[p0] = i;
+    }
+  }
+  if (S.n > 0 || !out.length) out.push(1);                                           // end the turn (after at least one move, or when nothing can move)
+  return out;
+}
+function fbPenOptions(S, s) {                                                         // shooter: the kinds of taker left; keeper: left, straight, right
+  const P = S.pen; if (s !== fbShooter(S)) return [0, 1, 2];
+  return [0, 1, 2].filter(t => P.used[s][t] < FB_CAP[t]);
+}
+const fbShooter = S => (S.pen.k % 2 === 0 ? S.pen.first : 1 - S.pen.first);
+
+/* play a move; returns the state (changed in place). Throws on a move that is not allowed. */
+function fbPlay(S, m, opt) {
+  if (S.over) throw new Error('over'); S.ev = [];
+  if (S.phase === 'pens') return fbPenMove(S, m, opt);
+  if (m === 1) { if (!(S.n > 0 || fbLegal(S).length === 1)) throw new Error('move first'); fbEndTurn(S); return S; }
+  const { i, to, bt } = fbDec(m), s = S.turn;
+  if (i < 0 || i > 21 || fbSide(i) !== s || (S.moved & (1 << (i % 11))) || S.n >= 4) throw new Error('bad piece');
+  if (!(opt && opt.trust) && !fbLegal(S).includes(m)) throw new Error('not allowed');
+  const from = fbP(S.px[i], S.py[i]); S.px[i] = fbX(to); S.py[i] = fbY(to); S.moved |= 1 << (i % 11); S.n++;
+  S.last = { i, from, to, ball: bt >= 0 ? S.ball : -1, bt }; S.goal = null;
+  if (bt >= 0) {
+    S.ev.push({ t: 'kick', i, from: to, to: bt });
+    if (fbIsGoal(bt)) {                                                              // GOAL
+      const scorer = fbGoalOf(bt) === 0 ? 1 : 0; S.score[scorer]++; S.goal = { side: scorer, by: i, own: scorer !== s, at: bt }; S.ball = bt; S.ev.push({ t: 'goal', side: scorer, i });
+      if (S.mode === 'golden') { S.over = true; S.winner = scorer; S.why = 'goal'; return S; }
+      S.turnNo++; if (fbClock(S)) return S;
+      fbLineUp(S); S.turn = 1 - scorer; return S;                                    // the side that conceded kicks off
+    }
+    S.ball = bt;
+  } else S.ev.push({ t: 'move', i, from, to });
+  if (S.n >= 4) fbEndTurn(S);
+  return S;
+}
+function fbEndTurn(S) { S.turnNo++; S.n = 0; S.moved = 0; S.turn = 1 - S.turn; fbClock(S); }
+function fbClock(S) {                                                                 // half time, full time, or the golden-goal limit; true if the game stopped here
+  const H = S.half;
+  if (S.mode === 'match' && S.turnNo === H) { fbLineUp(S); S.turn = 1 - S.kick0; S.ev.push({ t: 'half' }); return false; }
+  if (S.turnNo >= 2 * H) {
+    if (S.mode === 'match' && S.score[0] !== S.score[1]) { S.over = true; S.winner = S.score[0] > S.score[1] ? 0 : 1; S.why = 'time'; return true; }
+    S.phase = 'pens'; S.turn = 0; S.pen = { k: 0, first: 0, res: [[], []], used: [[0, 0, 0], [0, 0, 0]], ch: [null, null], last: null, hist: [] }; S.ev.push({ t: 'pens' }); return true;
+  }
+  return false;
+}
+/* a shoot-out choice. opt.key(S, side) gives the sealing key (server only); without it a sealed choice is stored as unknown ('?') */
+function fbPenMove(S, m, opt) {
+  const P = S.pen; let s, c;
+  if (m >= 10 && m <= 15) { s = Math.floor((m - 10) / 3); c = (m - 10) % 3; if (!fbPenOptions(S, s).includes(c)) throw new Error('not allowed'); }
+  else if (m >= 30 && m <= 35) { s = Math.floor((m - 30) / 3); const v = (m - 30) % 3; c = opt && opt.key ? (v - opt.key(S, s) + 30) % 3 : '?'; }
+  else throw new Error('bad move');
+  if (P.ch[s] !== null) throw new Error('already chose');
+  P.ch[s] = c; S.ev.push({ t: 'chose', side: s }); S.turn = P.ch[0] === null ? 0 : 1;
+  if (P.ch[0] === null || P.ch[1] === null) return S;
+  if (P.ch[0] !== '?' && P.ch[1] !== '?') fbPenResolve(S, P.ch[fbShooter(S)], P.ch[1 - fbShooter(S)]);
+  else if (opt && opt.reveal) { const r = opt.reveal(S); if (r) fbPenResolve(S, r[0], r[1]); }    // online: the server tells both players what was chosen, once both have chosen
+  return S;
+}
+function fbPenResolve(S, type, dive) {                                                // both chose: goal unless the keeper went the same way
+  const P = S.pen, sh = fbShooter(S), goal = dive !== FB_DIR[type];
+  if (P.res[sh].length % 5 === 0 && P.res[sh].length) P.used[sh] = [0, 0, 0];         // a new set of five: everybody may take one again
+  P.used[sh][type]++; P.res[sh].push(goal); P.last = { side: sh, type, dive, goal, k: P.k }; P.hist.push([type, dive]); P.k++; P.ch = [null, null]; S.turn = 0;
+  if (P.used[sh].reduce((a, b) => a + b, 0) >= 5) P.used[sh] = [0, 0, 0];
+  S.ev.push({ t: 'pen', side: sh, type, dive, goal });
+  const g = [0, 1].map(q => P.res[q].filter(Boolean).length), n = [0, 1].map(q => P.res[q].length), A = P.first, B = 1 - A;
+  let w = -1;
+  if (n[A] <= 5 && n[B] <= 5) { if (g[A] + (5 - n[A]) < g[B]) w = B; else if (g[B] + (5 - n[B]) < g[A]) w = A; else if (n[A] === 5 && n[B] === 5 && g[A] !== g[B]) w = g[A] > g[B] ? A : B; }
+  else if (n[A] === n[B] && g[A] !== g[B]) w = g[A] > g[B] ? A : B;
+  if (w >= 0) { S.over = true; S.winner = w; S.why = 'pens'; S.phase = 'over'; }
+}
+const fbPenGoals = S => [0, 1].map(q => S.pen ? S.pen.res[q].filter(Boolean).length : 0);
+function fbName(S, m) {
+  if (m === 1) return 'end'; if (m < 100) return 'pen';
+  const { i, to, bt } = fbDec(m), pt = p => 'abcdefghijklmnopqrstu'[fbX(p)] + (fbY(p) + 1);
+  return fbRole(i) + ' ' + pt(to) + (bt >= 0 ? (fbIsGoal(bt) ? ' ⚽GOAL' : '→' + pt(bt)) : '');
+}
+
+/* ---------- the computer ---------- */
+function fbAttackDist(s, p) { return s === 0 ? FB_H - 1 - fbY(p) : fbY(p); }       // how far the ball still is from the goal side s attacks
+function fbReach(S, s, occ) {                                                         // points side s could step to next turn (each piece fresh)
+  const R = new Uint8Array(FB_N);
+  for (let k = 0; k < 11; k++) for (const [to] of fbSteps(S, s * 11 + k, occ)) R[to] = 1;
+  return R;
+}
+function fbGoalRays(S, s, occ) {                                                      // how open side s's goal mouth is: clear distance out along the 3 lines from each goal point
+  let t = 0; const y0 = s === 0 ? 0 : FB_H - 1, dy = s === 0 ? 1 : -1;
+  for (let gx = 9; gx <= 11; gx++) for (const dx of [-1, 0, 1]) {
+    let k = 0; while (k < 10) { const x = gx + dx * k, y = y0 + dy * k; if (!fbIn(x, y) || occ[fbP(x, y)] >= 0) break; k++; }
+    t += k;
+  }
+  return t;
+}
+/* can side s, starting a fresh turn, score this turn? (only follows kicks and passes; ignores the crowding rule, so it errs on the side of caution) */
+function fbCanScore(S, s, budget) {
+  let nodes = 0; const occ = fbOcc(S), px = S.px.slice(), py = S.py.slice();
+  const T = { px, py, ball: S.ball };
+  function go(ball, used, n) {
+    if (++nodes > budget) return false;
+    T.ball = ball;
+    for (let k = 0; k < 11; k++) {
+      if (used & (1 << k)) continue; const i = s * 11 + k;
+      let hit = false; for (const [to, kick] of fbSteps(T, i, occ)) if (kick) { hit = true; break; }
+      if (!hit) continue;
+      const p0 = fbP(px[i], py[i]); occ[p0] = -1; occ[ball] = i; px[i] = fbX(ball); py[i] = fbY(ball);
+      const tg = fbBallTargets(T, ball, i, occ); let ok = false;
+      for (const bt of tg) if (fbIsGoal(bt) && fbGoalOf(bt) !== s) { ok = true; break; }
+      if (!ok && n < 3) for (const bt of tg) if (!fbIsGoal(bt) && go(bt, used | (1 << k), n + 1)) { ok = true; break; }
+      T.ball = ball; occ[ball] = -1; occ[p0] = i; px[i] = fbX(p0); py[i] = fbY(p0);
+      if (ok) return true;
+      if (nodes > budget) return false;
+    }
+    return false;
+  }
+  return go(S.ball, 0, 0);
+}
+function fbEval(S, me) {                                                              // score of a position for `me`, the side that has just moved (the other side moves next)
+  if (S.over) return S.winner === me ? 1e6 : S.winner < 0 ? 0 : -1e6;
+  const op = 1 - me, occ = fbOcc(S), b = S.ball;
+  let e = (S.score[me] - S.score[op]) * 50000;
+  const rOp = fbReach(S, op, occ), rMe = fbReach(S, me, occ);
+  e += (32 - fbAttackDist(me, b)) * 30;                                              // ball up the pitch
+  if (rOp[b]) e -= 900 + (32 - fbAttackDist(op, b)) * 40;                             // they can get to the ball next
+  else if (rMe[b]) e += 600;
+  e -= fbGoalRays(S, me, occ) * 5;                                                   // keep our goal mouth covered
+  e += fbGoalRays(S, op, occ) * 3;
+  let near = 0; for (let k = 1; k < 11; k++) { const i = me * 11 + k; near += Math.max(Math.abs(S.px[i] - fbX(b)), Math.abs(S.py[i] - fbY(b))); }
+  e -= near * 2;
+  return e;
+}
+function fbBest(S0, level, opts) {
+  opts = opts || {}; const rnd = opts.rnd || Math.random;
+  if (S0.phase === 'pens') { const s = opts.side !== undefined ? opts.side : (S0.pen.ch[0] === null ? 0 : 1), o = fbPenOptions(S0, s); return [10 + s * 3 + o[Math.floor(rnd() * o.length)]]; }
+  const me = S0.turn, op = 1 - me, B = level === 'easy' ? 3 : level === 'hard' ? 10 : 6, noise = level === 'easy' ? 600 : level === 'hard' ? 20 : 120;
+  const t0 = Date.now(), limit = opts.ms || (level === 'hard' ? 1000 : 600);
+  let beam = [{ S: fbClone(S0), plan: [] }], finals = [];
+  for (let step = S0.n; step < 4 && beam.length; step++) {
+    const next = [];
+    for (const nd of beam) {
+      for (const m of fbLegal(nd.S)) {
+        if (m === 1) continue; const T = fbClone(nd.S); fbPlay(T, m, { trust: 1 });
+        const plan = nd.plan.concat(m);
+        if (T.goal && T.goal.side === me && level !== 'easy') return plan.concat(T.over || T.turn !== me ? [] : [1]);   // a goal: take it
+        if (T.goal && T.goal.side === me) { next.push({ S: T, plan, v: 1e5 + rnd() * 1e5 }); continue; }
+        if (T.goal) continue;                                                           // never an own goal
+        next.push({ S: T, plan, v: fbEval(T, me) + (rnd() - .5) * noise });
+      }
+      if (Date.now() - t0 > limit) break;
+    }
+    next.sort((a, b) => b.v - a.v); finals = finals.concat(next.slice(0, B * 3)); beam = next.slice(0, B).filter(nd => nd.S.turn === me && !nd.S.over);
+  }
+  if (!finals.length) return [1];
+  finals.sort((a, b) => b.v - a.v); let best = finals[0];
+  if (level !== 'easy') {                                                               // does the plan leave them a goal next turn?
+    const cand = finals.slice(0, level === 'hard' ? 60 : 25), bud = level === 'hard' ? 4000 : 1500; let bv = -Infinity;
+    for (const c of cand) {
+      if (Date.now() - t0 > limit * 2) break;
+      if (c.v > 5e4) { best = c; break; }
+      const v = c.v - (fbCanScore(c.S, op, bud) ? 40000 : 0);
+      if (v > bv) { bv = v; best = c; }
+    }
+  }
+  const plan = best.plan.slice(); if (!best.S.over && best.S.turn === me) plan.push(1); return plan;
+}
+
+if (typeof module !== 'undefined') module.exports = { FB_W, FB_H, FB_N, FB_ROLES, FB_START, FB_CAP, FB_DIR, FB_SHOT, FB_DIVE, FB_NAMES, fbNew, fbClone, fbLegal, fbPlay, fbDec, fbEnc, fbSteps, fbBallTargets, fbOcc, fbZoneOK, fbSmall, fbBig, fbWing, fbLine, fbX, fbY, fbP, fbIsGoal, fbGoalOf, fbPenOptions, fbShooter, fbPenResolve, fbPenGoals, fbName, fbBest, fbEval, fbCanScore, fbSide, fbRole };
+</script>
+<script>
+/* Football Chess. fb.js (above) has the rules and the computer, checked on their own; this part is the pitch, the input and the game flow. */
+(() => {
+const { $, store, ui, sfx, settings } = KIT;
+const S0 = store('kevinhyhau.football.v1', { dark: true, sound: true, opp: 'cpu', mode: 'golden', half: 20, colour: 'red', level: 'normal', labels: 'zh', dots: true, coords: false, rec: {} }), st = S0.st;
+if (!st.rec || typeof st.rec !== 'object' || Array.isArray(st.rec)) st.rec = {};
+if (st.mode !== 'match') st.mode = 'golden'; if (+st.half !== 30) st.half = 20;
+ui.theme($('themeBtn'), st, S0.save);
+const A = sfx(() => st.sound), O = ui.overlays(['ovEnd']);
+settings([
+  { id: 'labels', label: 'Player labels', type: 'select', options: [['zh', 'Chinese 守 後 前 邊 中'], ['en', 'English GK D M W CF']], def: 'zh' },
+  { id: 'dots', label: 'Show where a player can go', type: 'check', def: true },
+  { id: 'coords', label: 'Show coordinates', type: 'check', def: false },
+  { id: 'sound', label: 'Sound', type: 'check', def: true }
+], st, $('panel'), () => { S0.save(); });
+
+/* ---------- the pitch in screen units ---------- */
+const GAP = 28, MX = 35, MY = 50, W = 2 * MX + 20 * GAP, H = 2 * MY + 32 * GAP;
+const cv = $('cv'), C = KIT.canvas(cv, W, H, 2), ctx = C.ctx;
+const TEAM = ['Red', 'Blue'], TEAMI = ['🔴 Red', '🔵 Blue'];
+const COL = [{ a: '#ff6a5c', b: '#c4271b', c: '#7d120a', t: '#fff' }, { a: '#6fb6ff', b: '#1f63c9', c: '#0c2e66', t: '#fff' }];
+const LAB = { zh: { K: '守', D: '後', M: '前', W: '邊', C: '中' }, en: { K: 'GK', D: 'D', M: 'M', W: 'W', C: 'CF' } };
+const ROLE_N = { K: 'Goalkeeper', D: 'Defender', M: 'Midfielder', W: 'Winger', C: 'Centre forward' };
+const ROLE_RULE = { K: 'never leaves his small box.', D: 'never goes into the other big box.', M: 'stays out of both small boxes.', W: 'never drops back behind his own midfield line.', C: 'never drops back behind his own midfield line.' };
+const WHY = { goal: 'Golden goal.', time: 'Full time.', pens: 'On penalties.' };
+const sh = { net: null, busy: false, moves: [], human: 0, token: 0 };
+const onl = () => !!sh.net || (typeof Online !== 'undefined' && Online.active());
+let TS = 1, S, hist = [], log = [], turnLog = [], sel = -1, ballMode = false, L = [], hintM = null, hintT = 0, anims = [], over = false, thinking = false, token = 0, me = 0, flip = false, penAnim = null, penAsk = 0, penPick = [null, null], flash = null;
+const bot = () => st.opp === 'cpu' && !sh.net;
+const cpu = () => st.opp === 'cpu' || !!sh.net;
+const pens = () => S && S.phase !== 'play';
+const human = () => !over && !sh.busy && !thinking && !anims.length && S.phase === 'play' && (!cpu() || S.turn === me);
+const who = s => cpu() ? (s === me ? 'You' : (sh.net ? 'Your friend' : 'The computer')) : TEAM[s];
+
+/* board point -> screen. Red's goal is at the bottom unless the pitch is turned */
+const px = (x, y) => (flip ? [MX + (20 - x) * GAP, MY + y * GAP] : [MX + x * GAP, MY + (32 - y) * GAP]);
+const gp = g => { const x = 9 + (g % 10), y = g >= 710 ? 33 : -1; return [x, y]; };       // a goal point (700.. bottom, 710.. top) as a board point just behind the line
+const ptXY = p => (p >= 700 ? px(...gp(p)) : px(p % 21, (p / 21) | 0));
+function nearest(q, cands) { let b = -1, bd = 1e9; for (const p of cands) { const [x, y] = ptXY(p), d = Math.hypot(x - q.x, y - q.y); if (d < bd) { bd = d; b = p; } } return bd <= GAP * .75 ? b : -1; }
+function pointAt(q) { const fx = Math.round((q.x - MX) / GAP), fy = Math.round((q.y - MY) / GAP); let x = flip ? 20 - fx : fx, y = flip ? fy : 32 - fy; if (x < 0 || x > 20 || y < 0 || y > 32) return -1; const [sx, sy] = px(x, y); return Math.hypot(sx - q.x, sy - q.y) <= GAP * .7 ? y * 21 + x : -1; }
+
+/* ---------- flow ---------- */
+function newGame() {
+  token++; O.hide('ovEnd'); S = fbNew({ mode: st.mode, half: st.half });
+  hist = []; log = []; turnLog = []; sel = -1; ballMode = false; L = fbLegal(S); hintM = null; anims = []; over = false; thinking = false; penAnim = null; penPick = [null, null]; penAsk = 0; flash = null;
+  me = sh.net ? sh.human : st.colour === 'random' ? (Math.random() < .5 ? 0 : 1) : st.colour === 'blue' ? 1 : 0;
+  flip = cpu() ? me === 1 : false;
+  bars(); hud(); rec(); moveList(); setMsg(turnMsg()); pensUI(); kick();
+}
+function turnMsg() {
+  if (over) return '';
+  if (pens()) return 'Penalty shoot-out!';
+  const n = S.n, left = 4 - n, t = cpu() ? (S.turn === me ? 'Your move' : sh.net ? 'Your friend’s move' : 'The computer is thinking…') : TEAMI[S.turn] + ' to move';
+  if (cpu() && S.turn !== me) return t;
+  return t + (n ? ': ' + n + ' done, ' + left + ' left (or End turn).' : ': move up to 4 players.');
+}
+function kick() {                                                     // the computer's turn, or its penalty choice
+  if (over) return; hud(); pensUI();
+  if (!bot()) return;
+  if (pens()) {                                                        // the computer picks its penalty when you pick yours (in the demo it picks for both sides)
+    if (dmOn) { const t = token; setTimeout(() => { if (t !== token || over || !pens()) return; for (const s of [0, 1]) if (!over && pens() && S.pen.ch[s] === null) doMove(fbBest(S, 'normal', { side: s })[0], true); kick(); }, 2200 * TS); }
+    return;
+  }
+  if (S.turn === me) return;
+  thinking = true; const t = token; hud();
+  setTimeout(() => {
+    if (t !== token) return;
+    const plan = fbBest(S, st.level, { ms: (st.level === 'hard' ? 1000 : st.level === 'normal' ? 600 : 250) * Math.min(1, TS * 4) });
+    let k = 0; const step = () => {
+      if (t !== token || over) return;
+      if (k >= plan.length || S.turn === me || pens()) { thinking = false; hud(); setMsg(turnMsg()); kick(); return; }
+      const m = plan[k++]; if (!fbLegal(S).includes(m)) { thinking = false; if (S.turn !== me && !pens()) doMove(1); return; }
+      doMove(m, true); if (S.turn !== me && !over && !pens()) setTimeout(step, 520 * TS); else { thinking = false; hud(); setMsg(turnMsg()); kick(); }
+    };
+    step();
+  }, 400 * TS);
+}
+function doMove(m, byCpu, x) {
+  if (!sh.net) hist.push({ S: fbClone(S), log: log.length, tl: turnLog.slice() });
+  const before = S.turn, side = S.phase === 'play' ? S.turn : -1, wasPens = pens(), name = fbName(S, m), dm = fbDec(m);
+  const fromP = m > 100 ? S.px[dm.i] + S.py[dm.i] * 21 : -1, ballP = S.ball; if (m > 100) { dmM = [S.turn, dm]; dmN++; }
+  fbPlay(S, m, { reveal: () => (x && x.r) || null });
+  sel = -1; ballMode = false; hintM = null;
+  const now = performance.now();
+  if (m === 1) { turnLog.push('end'); A.beep(330, .06, 'sine', .07); }
+  else if (m > 100) {
+    const kickd = dm.bt >= 0;
+    anims.push({ k: 'p', i: dm.i, from: fromP, to: dm.to, t0: now, dur: 200 * TS });
+    if (kickd) { const d = Math.hypot(...[0, 1].map(j => ptXY(dm.to)[j] - ptXY(dm.bt)[j])); anims.push({ k: 'b', from: ballP, to: dm.bt, t0: now + 170 * TS, dur: Math.min(700, 160 + d * .9) * TS }); A.noise(.06, .14); A.beep(160, .07, 'triangle', .18); }
+    else A.beep(420, .04, 'sine', .08);
+    turnLog.push(name);
+  }
+  if (!wasPens && S.ev.some(e => e.t === 'goal')) {
+    const g = S.ev.find(e => e.t === 'goal'); flash = { txt: g.side === S.turn || S.over ? 'GOAL!' : 'GOAL!', side: g.side, own: S.goal && S.goal.own, t0: now + 400 * TS };
+    setTimeout(() => { A.beep(523, .14, 'triangle', .14); A.beep(659, .14, 'triangle', .14, .13); A.beep(784, .3, 'triangle', .14, .26); A.noise(.9, .07); }, 380 * TS);
+  }
+  if (S.turn !== before || S.ev.some(e => e.t === 'goal' || e.t === 'half' || e.t === 'pens') || over) closeTurn(side);
+  if (S.ev.some(e => e.t === 'half')) { flash = { txt: 'HALF TIME', side: -1, t0: now + 300 * TS }; A.beep(880, .5, 'square', .05); }
+  if (S.ev.some(e => e.t === 'pens')) { flash = { txt: 'PENALTIES', side: -1, t0: now + 300 * TS }; A.beep(880, .25, 'square', .05); A.beep(880, .5, 'square', .05, .35); }
+  const pe = S.ev.find(e => e.t === 'pen');
+  if (pe) { penAnim = Object.assign({ t0: now }, pe); penPick = [null, null]; setTimeout(() => { if (pe.goal) { A.beep(660, .14, 'triangle', .12); A.beep(990, .25, 'triangle', .12, .13); } else { A.beep(220, .2, 'sawtooth', .08); } }, 650 * TS); }
+  if (S.over) { over = true; hud(); moveList(); pensUI(); return endGame(); }
+  L = fbLegal(S); hud(); moveList(); setMsg(turnMsg()); pensUI();
+  if (!byCpu) kick();
+}
+function closeTurn(side) {                                            // one line in the move list per turn
+  if (side < 0 || !turnLog.length) { turnLog = []; return; }
+  const mv = turnLog.filter(t => t !== 'end'); log.push({ side, t: mv.length ? mv.join(', ') : 'passed' }); turnLog = [];
+}
+function endGame() {
+  if (sh.net) { sh.net.finish(); return; }
+  const w = S.winner, you = cpu() ? (w === me ? 1 : -1) : 0;
+  const sc = S.score[0] + '–' + S.score[1], pg = fbPenGoals(S);
+  const h = cpu() ? (you > 0 ? 'You win! 🎉' : 'The computer wins') : TEAM[w] + ' wins';
+  const p = S.why === 'pens' ? 'On penalties, ' + pg[0] + '–' + pg[1] + ' (after ' + sc + ').' : S.why === 'goal' ? 'Golden goal by ' + TEAM[w] + '.' : 'Full time: ' + sc + '.';
+  if (cpu()) { const r = st.rec[st.mode] || (st.rec[st.mode] = [0, 0]); r[you > 0 ? 0 : 1]++; }
+  $('endH').textContent = h; $('endP').textContent = p; setMsg(h + ' ' + p); rec(); S0.save();
+  setTimeout(() => { if (over) O.show('ovEnd'); }, 1300 * TS);
+  setTimeout(() => { if (you < 0) A.slide(400, 90, .5, 'sawtooth', .1); else { A.beep(660, .12, 'triangle', .1); A.beep(880, .15, 'triangle', .1, .12); A.beep(1100, .2, 'triangle', .1, .26); } }, 900 * TS);
+}
+function undo() {
+  if (sh.net || !hist.length || pens() && !over) return; token++; thinking = false; over = false; O.hide('ovEnd');
+  let h = hist.pop(); S = h.S;
+  while (cpu() && (S.turn !== me || S.phase !== 'play') && hist.length) { h = hist.pop(); S = h.S; }
+  if (cpu() && S.turn !== me) { newGame(); return; }
+  log.length = h.log; turnLog = h.tl; sel = -1; ballMode = false; L = fbLegal(S); hintM = null; anims = []; flash = null; penAnim = null; hud(); moveList(); pensUI(); setMsg(turnMsg()); kick();
+}
+function showHint() {
+  if (sh.net || !human()) return; setMsg('Thinking of a hint…');
+  setTimeout(() => { const plan = fbBest(S, 'normal', { ms: 700 }); const m = plan.find(x => x > 100); if (m) { hintM = fbDec(m); hintT = performance.now() + 5000; setMsg('Hint: move the player in the blue ring to the blue point' + (hintM.bt >= 0 ? ', then kick the ball to the blue cross.' : '.')); } else setMsg('Hint: end your turn.'); }, 30);
+}
+const setMsg = t => { KIT.setText($('msg'), t); };
+function hud() {
+  $('s1').textContent = over ? '–' : pens() ? 'Penalties' : cpu() ? (S.turn === me ? 'You' : sh.net ? 'Friend' : 'Computer') : TEAMI[S.turn];
+  $('s2').textContent = S.score[0] + '–' + S.score[1] + (S.pen ? ' (' + fbPenGoals(S).join('–') + ')' : '');
+  $('s3').textContent = pens() ? '–' : S.n + '/4';
+  const H = S.half, tn = Math.min(S.turnNo + 1, 2 * H);
+  $('s4').textContent = S.mode === 'match' ? (tn <= H ? '1st ' + tn + '/' + H : '2nd ' + (tn - H) + '/' + H) : tn + '/' + 2 * H;
+  const myTurn = human() && !pens();
+  $('bEnd').disabled = !myTurn || !(S.n > 0 || L.length === 1);
+  $('bEnd').style.visibility = pens() || over ? 'hidden' : '';
+  $('bEnd').textContent = S.n ? '✅ End turn (' + (4 - S.n) + ' moves left)' : '✅ End turn';
+  $('bUndo').disabled = !!sh.net || !hist.length || (pens() && !over); $('bHint').disabled = !!sh.net || pens();
+}
+function rec() {
+  if (sh.net) { KIT.setText($('recLine'), sh.net.line()); return; } $('recLine')._t = null;
+  const r = st.rec[st.mode] || [0, 0]; $('recLine').textContent = cpu() ? (st.mode === 'match' ? 'Matches' : 'Golden-goal games') + ' against the computer: ' + r[0] + ' won, ' + r[1] + ' lost' : 'Pass and play: Red kicks off';
+}
+function moveList() {
+  const el = $('moves'); el.innerHTML = log.slice(-30).map((e, i) => '<b>' + (e.side ? '🔵' : '🔴') + '</b> ' + e.t.replace(/⚽GOAL/g, '<i>⚽ GOAL</i>')).join('<br>'); el.scrollTop = el.scrollHeight;
+}
+function bars() {
+  const mk = (id, arr, cur, act) => { $(id).innerHTML = arr.map(([k, t]) => '<button class="btn sm' + (String(cur) === String(k) ? ' on' : '') + '" data-act="' + act + '" data-k="' + k + '" type="button">' + t + '</button>').join(''); };
+  const o = sh.net ? sh.st.opts : st;
+  mk('oppBar', [['cpu', '🤖 Computer'], ['two', '👥 Pass and play'], ['net', '🌐 2 players, online']], onl() ? 'net' : st.opp, 'opp');
+  mk('modeBar', [['golden', '⚡ Golden goal'], ['match', '⏱️ Match']], o.mode, 'mode');
+  mk('lenBar', [['20', o.mode === 'match' ? '2 × 20 turns' : '40 turns'], ['30', o.mode === 'match' ? '2 × 30 turns' : '60 turns']], o.half, 'len');
+  mk('lvBar', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], st.level, 'lv');
+  mk('colBar', [['red', '🔴 Red (kick off)'], ['blue', '🔵 Blue'], ['random', 'Random']], st.colour, 'col');
+  $('colRow').style.display = bot() && !onl() ? '' : 'none'; $('lvBar').parentNode.style.display = bot() && !onl() ? '' : 'none';
+  $('modeBar').parentNode.style.opacity = $('lenBar').parentNode.style.opacity = sh.net ? '.55' : '';
+}
+const hostOnly = () => { ui.toast('Online, the host picked the game. Leave online play to change it.', 2600); };
+ui.actions(document.body, {
+  hint: showHint, undo, restart: () => (sh.net ? sh.net.again() : newGame()), closeov: () => O.hide('ovEnd'), flip: () => { flip = !flip; },
+  end: () => { if (human() && L.includes(1)) pmH(1); },
+  opp: b => { const k = b.dataset.k; if (k === 'net') { if (!sh.net) { Online.open(); bars(); } return; } if (onl()) Online.leave(); st.opp = k; S0.save(); newGame(); },
+  mode: b => { if (sh.net) return hostOnly(); st.mode = b.dataset.k; S0.save(); newGame(); if (typeof Online !== 'undefined') Online.refresh(); },
+  len: b => { if (sh.net) return hostOnly(); st.half = +b.dataset.k; S0.save(); newGame(); if (typeof Online !== 'undefined') Online.refresh(); },
+  lv: b => { st.level = b.dataset.k; S0.save(); bars(); },
+  col: b => { if (onl()) return; st.colour = b.dataset.k; S0.save(); newGame(); },
+  pen: b => penChoose(+b.dataset.s, +b.dataset.c)
+});
+
+/* ---------- penalty shoot-out ---------- */
+function penSideToAsk() {                                             // whose choice this screen should ask for now (-1: nobody here)
+  if (!pens() || over || penAnim && performance.now() - penAnim.t0 < 1600 * TS) return -1;
+  const P = S.pen;
+  if (cpu()) return P.ch[me] === null && !sh.busy ? me : -1;
+  const shs = fbShooter(S); return P.ch[shs] === null ? shs : P.ch[1 - shs] === null ? 1 - shs : -1;   // pass and play: the shooter picks first, then the keeper
+}
+function penChoose(s, c) {
+  if (penSideToAsk() !== s) return;
+  const m = 10 + s * 3 + c;
+  if (sh.net) { sh.net.send(m); return; }
+  doMove(m);
+  if (bot() && !over && pens() && S.pen.ch[1 - me] === null) { const cm = fbBest(S, 'normal', { side: 1 - me })[0]; doMove(cm, true); }
+  pensUI();
+}
+let pensKey = '';
+function pensUI() {
+  const el = $('pens');
+  if (!S || !S.pen) { if (!el.hidden) el.hidden = true; pensKey = ''; return; }
+  const P = S.pen, ask = penSideToAsk(), shs = fbShooter(S), anim = penAnim && performance.now() - penAnim.t0 < 1600 * TS;
+  const key = [P.k, P.ch.join(), ask, over, anim, sh.busy, me].join('|'); if (key === pensKey && !el.hidden) return; pensKey = key; el.hidden = false;
+  const dots = s => { let h = ''; const r = P.res[s], n = Math.max(5, r.length + (r.length < P.res[1 - s].length ? 1 : 0)); for (let i = 0; i < n; i++) h += '<span class="k' + (i < r.length ? (r[i] ? ' g' : ' x') : '') + '">' + (i < r.length ? (r[i] ? '✓' : '✗') : '') + '</span>'; return h; };
+  let h = '<h4>⚽ Penalty shoot-out</h4><div class="row"><b>' + TEAMI[0] + '</b>' + dots(0) + '</div><div class="row"><b>' + TEAMI[1] + '</b>' + dots(1) + '</div>';
+  if (over) h += '<div class="ask">' + TEAM[S.winner] + ' win the shoot-out ' + fbPenGoals(S).join('–') + '!</div>';
+  else if (anim) h += '<div class="ask">…</div>';
+  else {
+    h += '<div>Kick ' + (P.k + 1) + ': <b>' + TEAM[shs] + '</b> shoots, <b>' + TEAM[1 - shs] + '</b> keeps goal.</div>';
+    if (ask >= 0) {
+      const iShoot = ask === shs, opts = fbPenOptions(S, ask);
+      h += '<div class="ask">' + (cpu() ? 'You' : TEAMI[ask]) + (iShoot ? ': who takes the kick?' : ': which way does your keeper dive?') + (!cpu() ? ' (' + TEAM[1 - ask] + ', look away!)' : '') + '</div><div class="btns">';
+      if (iShoot) { const left = s => { const used = P.res[ask].length % 5 === 0 && P.res[ask].length ? 0 : P.used[ask][s]; return FB_CAP[s] - used; };
+        [['🛡️ Defender', 'shoots middle'], ['⚙️ Midfielder', 'shoots left'], ['⚡ Forward', 'shoots right']].forEach(([a, b], c) => { h += '<button class="btn sm go" type="button" data-act="pen" data-s="' + ask + '" data-c="' + c + '"' + (opts.includes(c) ? '' : ' disabled') + '>' + a + '<small>' + b + ' · ' + left(c) + ' left</small></button>'; }); }
+      else [['⬅️ Left', ''], ['⬆️ Middle', ''], ['➡️ Right', '']].forEach(([a], c) => { h += '<button class="btn sm go" type="button" data-act="pen" data-s="' + ask + '" data-c="' + c + '">' + a + '</button>'; });
+      h += '</div>';
+    } else if (cpu()) h += '<div class="ask">' + (dmOn ? 'Both computers are choosing…' : sh.busy ? 'Sending…' : 'Waiting for your friend to choose…') + '</div>';
+  }
+  el.innerHTML = h;
+}
+
+/* ---------- 2 players, online (the shared ../online.js talks to this "sh"; the server keeps the moves and checks them) ---------- */
+function pmH(m) {
+  if (!sh.net) return doMove(m);
+  if (sh.busy || over || S.turn !== me || !L.includes(m)) return; sel = -1; ballMode = false; sh.net.send(m);
+}
+let penView = null, dmOn = false, dmN = 0, dmM = null;                  // dm…: the demo (the computer plays both sides)
+Object.assign(sh, {
+  cfg: { title: 'Football Chess', optionDefs: [{ id: 'mode', label: 'Game', options: [['golden', 'Golden goal'], ['match', 'Match, two halves']] }, { id: 'half', label: 'Length', options: [['20', '20 turns a half (or 40 turns)'], ['30', '30 turns a half (or 60 turns)']] }],
+    status: () => (pens() ? (S.pen.ch[me] === null ? 'Your move: penalty choice.' : 'Your friend’s move: penalty choice.') : (S.turn === me ? 'Your move (' + TEAM[me] + '): ' + S.n + ' of 4 moves made.' : 'Your friend’s move (' + TEAM[S.turn] + ').')),
+    winText: () => (S.why === 'pens' ? 'On penalties, ' + fbPenGoals(S).join('–') + '.' : S.why === 'goal' ? 'Golden goal.' : S.why === 'time' ? 'Full time: ' + S.score.join('–') + '.' : ''), drawText: '', endDelay: 1300 },
+  S: { save: () => S0.save() }, A, O, newGame, renderSetup: bars, after: () => { hud(); pensUI(); },
+  reset(side, list, m) {                                             // (re)build the game from the server's move list
+    sh.human = side; sh.busy = false; sh.token++; sh.moves = []; newGame();
+    const rv = (m && m.view && Array.isArray(m.view.pens)) ? m.view.pens.slice() : [];
+    for (const mv of list) { const before = S.turn, side0 = S.phase === 'play' ? S.turn : -1, nm = fbName(S, mv); try { fbPlay(S, mv, { reveal: () => rv.shift() || null }); } catch (e) { break; } if (mv !== 1 && mv > 100) turnLog.push(nm); if (S.turn !== before || S.ev.some(e => e.t === 'goal' || e.t === 'half' || e.t === 'pens')) closeTurn(side0); sh.moves.push(mv); }
+    L = fbLegal(S); over = !!S.over; anims = []; flash = null; penAnim = null; hud(); moveList(); pensUI(); setMsg(turnMsg()); sh.net.status();
+  },
+  doMove(m, mine, x) { sh.moves.push(m); doMove(m, false, x); if (sh.net) sh.net.status(); }
+});
+Object.defineProperties(sh, {
+  st: { value: { get mode() { return 'two'; }, set mode(v) { }, get opts() { return { mode: st.mode, half: st.half }; }, set opts(o) { if (o) { if (o.mode === 'golden' || o.mode === 'match') st.mode = o.mode; if (+o.half === 20 || +o.half === 30) st.half = +o.half; } } } },
+  state: { value: { get turn() { return S.phase === 'play' ? S.turn : (S.pen && S.pen.ch[sh.human] === null ? sh.human : 1 - sh.human); }, get over() { return over; }, set over(v) { if (v) { over = true; sel = -1; } }, winner: null } }
+});
+
+/* ---------- input ---------- */
+const mineP = p => { for (let k = 0; k < 11; k++) { const i = S.turn * 11 + k; if (S.px[i] + S.py[i] * 21 === p) return i; } return -1; };
+const anyAt = p => { for (let i = 0; i < 22; i++) if (S.px[i] + S.py[i] * 21 === p) return i; return -1; };
+const stepsOf = i => L.filter(m => m > 100 && fbDec(m).i === i && fbDec(m).bt < 0).map(m => fbDec(m).to);
+const kicksOf = i => L.filter(m => m > 100 && fbDec(m).i === i && fbDec(m).bt >= 0);
+function info(i) {
+  const r = fbRole(i), moved = S.moved & (1 << (i % 11)), k = kicksOf(i).length;
+  return ROLE_N[r] + ': ' + ROLE_RULE[r] + (moved ? ' (Already moved this turn.)' : k ? ' He can reach the ball: tap it to kick.' : stepsOf(i).length ? '' : ' (No move now.)');
+}
+cv.addEventListener('pointerdown', e => {
+  const q = C.pos(e); if (!human()) { if (pens()) return; if (!over && cpu() && S.turn !== me) setMsg(sh.net ? 'Wait for your friend’s move.' : 'Wait, the computer is moving.'); return; }
+  if (ballMode && sel >= 0) {
+    const ks = kicksOf(sel), tg = nearest(q, ks.map(m => fbDec(m).bt));
+    if (tg >= 0) { pmH(ks.find(m => fbDec(m).bt === tg)); return; }
+    ballMode = false; const p = pointAt(q), i = p >= 0 ? mineP(p) : -1; if (i >= 0 && i !== sel) { sel = i; setMsg(info(i)); A.beep(600, .03, 'sine', .05); return; }
+    setMsg('Kick cancelled. ' + turnMsg()); return;
+  }
+  if (sel >= 0) {
+    const ds = stepsOf(sel), ks = kicksOf(sel), cand = ds.concat(ks.length ? [S.ball] : []), p = nearest(q, cand);
+    if (p >= 0 && p === S.ball && ks.length) { ballMode = true; setMsg('Now tap where to kick the ball' + (ks.some(m => fbIsGoal(fbDec(m).bt)) ? ' (gold = a shot on goal!).' : '.')); A.beep(760, .04, 'sine', .06); return; }
+    if (p >= 0 && ds.includes(p)) { pmH(fbEnc(sel, p)); return; }
+  }
+  const p = pointAt(q), i = p >= 0 ? anyAt(p) : -1;
+  if (i >= 0 && fbSide(i) === S.turn) { sel = i; ballMode = false; setMsg(info(i)); A.beep(600, .03, 'sine', .05); return; }
+  if (i >= 0) { setMsg('That is a ' + TEAM[fbSide(i)] + ' player. ' + turnMsg()); sel = -1; return; }
+  if (sel >= 0) { setMsg('He cannot go there. ' + turnMsg()); A.beep(160, .1, 'square', .08); } sel = -1;
+});
+
+/* ---------- drawing ---------- */
+let pitch = null;
+function paintPitch() {
+  return KIT.cache(W * 2, H * 2, g => {
+    g.scale(2, 2);
+    g.fillStyle = '#1d5e2a'; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, H, 14) : g.rect(0, 0, W, H); g.fill();
+    for (let k = 0; k < 16; k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.05)'; g.fillRect(MX - 10, MY + k * 2 * GAP, 20 * GAP + 20, 2 * GAP); }   // mown stripes
+    const L = (x1, y1, x2, y2, w, dash) => { g.lineWidth = w || 2.4; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); };
+    g.strokeStyle = 'rgba(255,255,255,.16)'; for (let x = 0; x <= 20; x++) L(MX + x * GAP, MY, MX + x * GAP, MY + 32 * GAP, 1); for (let y = 0; y <= 32; y++) L(MX, MY + y * GAP, MX + 20 * GAP, MY + y * GAP, 1);   // the grid of points
+    g.strokeStyle = 'rgba(255,255,255,.92)';
+    g.lineWidth = 3; g.strokeRect(MX, MY, 20 * GAP, 32 * GAP);                                         // touch lines and goal lines
+    L(MX, MY + 16 * GAP, MX + 20 * GAP, MY + 16 * GAP, 3);                                              // halfway line
+    g.lineWidth = 2.6; g.beginPath(); g.arc(MX + 10 * GAP, MY + 16 * GAP, 3 * GAP, 0, 7); g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(MX + 10 * GAP, MY + 16 * GAP, 4, 0, 7); g.fill();
+    for (const top of [true, false]) {
+      const yl = top ? MY : MY + 32 * GAP, d = top ? 1 : -1;
+      g.lineWidth = 2.6; g.strokeRect(MX + 3 * GAP, top ? yl : yl - 7 * GAP, 14 * GAP, 7 * GAP);       // big box: 8 lines deep, lines 4..18 across
+      g.strokeRect(MX + 6 * GAP, top ? yl : yl - 5 * GAP, 8 * GAP, 5 * GAP);                             // small box: 6 lines deep, lines 7..15 across
+      g.beginPath(); g.arc(MX + 10 * GAP, yl + d * 7 * GAP, 2 * GAP, top ? .25 * Math.PI : 1.25 * Math.PI, top ? .75 * Math.PI : 1.75 * Math.PI); g.stroke();   // the D
+      g.strokeStyle = 'rgba(255,255,255,.5)'; L(MX, yl + d * 10 * GAP, MX + 20 * GAP, yl + d * 10 * GAP, 2, [9, 7]);   // midfield line (前衛線): forwards stay beyond it
+      g.strokeStyle = 'rgba(255,255,255,.92)';
+      const gx = MX + 9 * GAP - 8, gw = 2 * GAP + 16, gy = top ? yl - GAP - 6 : yl, gh = GAP + 6;        // the goal and its net
+      g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(gx, gy, gw, gh);
+      g.save(); g.beginPath(); g.rect(gx, gy, gw, gh); g.clip(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; for (let k = -gh; k < gw + gh; k += 7) { L(gx + k, gy, gx + k + gh, gy + gh, 1); L(gx + k + gh, gy, gx + k, gy + gh, 1); } g.restore();
+      g.lineWidth = 4; g.strokeStyle = '#fff'; g.beginPath(); if (top) { g.moveTo(gx, yl); g.lineTo(gx, gy); g.lineTo(gx + gw, gy); g.lineTo(gx + gw, yl); } else { g.moveTo(gx, yl); g.lineTo(gx, gy + gh); g.lineTo(gx + gw, gy + gh); g.lineTo(gx + gw, yl); } g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,.92)';
+    }
+    g.strokeStyle = 'rgba(255,240,170,.45)'; L(MX + 3 * GAP, MY, MX + 3 * GAP, MY + 32 * GAP, 2, [4, 6]); L(MX + 17 * GAP, MY, MX + 17 * GAP, MY + 32 * GAP, 2, [4, 6]);   // wing lanes (邊路快速線)
+    for (const [cx, cy] of [[MX, MY], [MX + 20 * GAP, MY], [MX, MY + 32 * GAP], [MX + 20 * GAP, MY + 32 * GAP]]) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 10, 0, 7); g.stroke(); }
+  });
+}
+function disc(g, x, y, i, a, R) {
+  const s = fbSide(i), c = COL[s], r = fbRole(i); R = R || 12.5;
+  g.save(); g.globalAlpha = a == null ? 1 : a;
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x + 1.5, y + 3, R, R * .8, 0, 0, 7); g.fill();
+  const gr = g.createRadialGradient(x - R * .35, y - R * .4, R * .1, x, y, R * 1.1); gr.addColorStop(0, c.a); gr.addColorStop(.6, c.b); gr.addColorStop(1, c.c);
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();
+  g.lineWidth = r === 'K' ? 2.6 : 1.4; g.strokeStyle = r === 'K' ? '#ffe066' : 'rgba(255,255,255,.75)'; g.stroke();
+  const t = LAB[st.labels === 'en' ? 'en' : 'zh'][r]; g.fillStyle = c.t; g.font = 'bold ' + (t.length > 1 ? R * .82 : R * 1.12) + 'px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y + 1);
+  g.restore();
+}
+function ball(g, x, y, R) {
+  R = R || 8; g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x + 1.5, y + 3, R, R * .75, 0, 0, 7); g.fill();
+  const gr = g.createRadialGradient(x - R * .3, y - R * .35, 1, x, y, R); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#cfd3d6'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();
+  g.strokeStyle = '#222'; g.lineWidth = 1; g.stroke(); g.fillStyle = '#222';
+  const pent = (cx, cy, r) => { g.beginPath(); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; g[k ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cy + Math.sin(a) * r); } g.closePath(); g.fill(); };
+  pent(x, y, R * .36); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; g.save(); g.beginPath(); g.arc(x, y, R - .5, 0, 7); g.clip(); pent(x + Math.cos(a) * R * .95, y + Math.sin(a) * R * .95, R * .3); g.restore(); }
+}
+const ease = k => 1 - (1 - k) * (1 - k);
+function draw() {
+  const g = ctx; g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); if (!S) return;
+  if (!pitch) pitch = paintPitch();
+  const t = performance.now();
+  g.clearRect(0, 0, W, H);
+  g.save(); if (flip) { g.translate(W, H); g.rotate(Math.PI); } g.drawImage(pitch, 0, 0, W, H); g.restore();
+  if (st.coords) { g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '10px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let x = 0; x <= 20; x++) { const [sx] = px(x, 0); g.fillText('abcdefghijklmnopqrstu'[x], sx, H - 12); } for (let y = 0; y <= 32; y += 2) { const [, sy] = px(0, y); g.fillText(String(y + 1), 14, sy); } }
+  const had = anims.length; anims = anims.filter(a => t - a.t0 < a.dur); if (had && !anims.length) hud();
+  if (pens()) { drawPens(g, t); }
+  else {
+    const movingP = new Set(anims.filter(a => a.k === 'p').map(a => a.i)), ballAnim = anims.find(a => a.k === 'b');
+    if (S.last && !anims.length) { const [x1, y1] = ptXY(S.last.from), [x2, y2] = ptXY(S.last.to); g.strokeStyle = 'rgba(255,230,90,.45)'; g.lineWidth = 3; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+    if (hintM && hintT > t) { const [hx, hy] = ptXY(fbP(S.px[hintM.i], S.py[hintM.i])), [tx, ty] = ptXY(hintM.to); g.strokeStyle = 'rgba(60,170,255,.95)'; g.lineWidth = 3; g.beginPath(); g.arc(hx, hy, 16, 0, 7); g.stroke(); g.fillStyle = 'rgba(60,170,255,.8)'; g.beginPath(); g.arc(tx, ty, 7, 0, 7); g.fill(); if (hintM.bt >= 0) { const [bx, by] = ptXY(hintM.bt); g.lineWidth = 4; g.beginPath(); g.moveTo(bx - 7, by - 7); g.lineTo(bx + 7, by + 7); g.moveTo(bx + 7, by - 7); g.lineTo(bx - 7, by + 7); g.stroke(); } }
+    const isH = human();
+    for (let i = 0; i < 22; i++) {
+      let [x, y] = px(S.px[i], S.py[i]);
+      const an = anims.find(a => a.k === 'p' && a.i === i); if (an) { const k = ease((t - an.t0) / an.dur), [x0, y0] = ptXY(an.from); x = x0 + (x - x0) * k; y = y0 + (y - y0) * k; }
+      const moved = !pens() && fbSide(i) === S.turn && (S.moved & (1 << (i % 11)));
+      if (i === sel) { g.fillStyle = 'rgba(255,255,120,.35)'; g.beginPath(); g.arc(x, y, 17, 0, 7); g.fill(); }
+      disc(g, x, y, i, moved ? .5 : 1);
+    }
+    let bx, by; if (ballAnim && t >= ballAnim.t0) { const k = ease((t - ballAnim.t0) / ballAnim.dur), [x0, y0] = ptXY(ballAnim.from), [x1, y1] = ptXY(ballAnim.to); bx = x0 + (x1 - x0) * k; by = y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * 10; }
+    else if (ballAnim) [bx, by] = ptXY(ballAnim.from); else [bx, by] = ptXY(S.ball);
+    const kicks = sel >= 0 && isH ? kicksOf(sel) : [];
+    if (kicks.length && !ballMode) { g.strokeStyle = 'rgba(255,215,64,' + (.6 + .35 * Math.sin(t / 150)) + ')'; g.lineWidth = 3; g.beginPath(); g.arc(bx, by, 13 + 2 * Math.sin(t / 150), 0, 7); g.stroke(); }
+    if (movingP.size === 0 || true) ball(g, bx, by);
+    if (sel >= 0 && isH && st.dots) {
+      if (!ballMode) for (const p of stepsOf(sel)) { const [x, y] = ptXY(p); g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.2; g.stroke(); }
+    }
+    if (ballMode && sel >= 0 && isH) for (const m of kicks) {
+      const b = fbDec(m).bt, [x, y] = ptXY(b), goal = fbIsGoal(b), own = goal && fbGoalOf(b) === S.turn;
+      g.fillStyle = goal ? (own ? 'rgba(255,60,40,.95)' : 'rgba(255,205,40,' + (.75 + .25 * Math.sin(t / 120)) + ')') : 'rgba(255,150,30,.85)'; g.beginPath(); g.arc(x, y, goal ? 8 : 5.5, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.stroke();
+    }
+  }
+  if (flash) {
+    const k = (t - flash.t0) / (1500 * TS);
+    if (k > 1) flash = null;
+    else if (k >= 0) { g.save(); g.globalAlpha = Math.min(1, (1 - k) * 2.5); g.font = 'bold ' + (64 + 20 * Math.sin(Math.min(1, k * 3) * Math.PI / 2)) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 8; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(flash.txt, W / 2, H / 2); g.fillStyle = flash.side >= 0 ? COL[flash.side].a : '#ffe066'; g.fillText(flash.txt, W / 2, H / 2); if (flash.own) { g.font = 'bold 28px sans-serif'; g.strokeText('(own goal)', W / 2, H / 2 + 60); g.fillText('(own goal)', W / 2, H / 2 + 60); } g.restore(); }
+  }
+  if (thinking) { g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(MX, H - 6, 20 * GAP * ((t / 1200) % 1), 3); }
+  pensUI();
+}
+function drawPens(g, t) {                                             // the shoot-out: the kick is drawn at the goal at the top of the screen
+  const P = S.pen, a = penAnim && t - penAnim.t0 < 1600 * TS ? penAnim : null, last = a || P.last;
+  const shs = a ? a.side : fbShooter(S), kp = 1 - shs, gx = MX + 10 * GAP, gl = MY;
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 0, W, H);
+  const spot = [gx, gl + 6 * GAP], dx = [-GAP, 0, GAP];
+  let kx = gx, ky = gl + 6, bx = spot[0], by = spot[1];
+  if (a) {
+    const k = Math.min(1, (t - a.t0) / (700 * TS)), e = ease(k);
+    kx = gx + dx[a.dive] * 1.1 * e; ky = gl + 6;
+    const tx = gx + dx[FB_DIR[a.type]], ty = a.goal ? gl - GAP * .6 : gl + 8;
+    bx = spot[0] + (tx - spot[0]) * e; by = spot[1] + (ty - spot[1]) * e;
+    if (k >= 1 && !a.goal) { bx = kx + (a.dive === 1 ? 0 : 6 * Math.sign(dx[a.dive])); by = gl + GAP * 1.2; }
+  }
+  disc(g, kx, ky, kp * 11, 1, 14);
+  if (a) disc(g, spot[0], spot[1] + GAP * 1.4, shs * 11 + [1, 5, 9][a.type], 1, 14);
+  ball(g, bx, by, 9);
+  if (a && t - a.t0 > 700 * TS) { const txt = a.goal ? 'GOAL!' : 'SAVED!'; g.save(); g.font = 'bold 54px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 7; g.strokeStyle = 'rgba(0,0,0,.65)'; g.strokeText(txt, W / 2, MY + 11 * GAP); g.fillStyle = a.goal ? COL[shs].a : '#ffe066'; g.fillText(txt, W / 2, MY + 11 * GAP); g.restore(); }
+  else if (!a && !over) { g.save(); g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(TEAM[shs] + ' to shoot', W / 2, MY + 10 * GAP); const P2 = S.pen; g.font = '16px sans-serif'; g.fillText((P2.ch[shs] !== null ? '✓ shooter chosen' : '… shooter choosing') + '   ' + (P2.ch[kp] !== null ? '✓ keeper chosen' : '… keeper choosing'), W / 2, MY + 11 * GAP); g.restore(); }
+}
+KIT.loop(() => { }, draw).start();
+KIT.pwa && KIT.pwa.register && KIT.pwa.register(); KIT.pwa && KIT.pwa.hint && KIT.pwa.hint($('iosHint')); KIT.pwa && KIT.pwa.installButton && KIT.pwa.installButton($('installBtn'));
+newGame();
+if (typeof Online !== 'undefined') Online.install(sh);
+KIT.hook({
+  demo: {                                                             // 🎬 Watch a demo (../demo.js): the computer plays both sides, penalties too
+    store: S0, board: '#cv',
+    begin() { dmOn = true; dmN = 0; dmM = null; st.opp = 'cpu'; st.mode = 'golden'; st.half = 20; st.level = 'normal'; newGame(); me = 2; flip = false; hud(); if (!thinking) kick(); },      // me = 2: neither side is the player
+    end() { dmOn = false; newGame(); }, get over() { return over; }, get count() { return dmN + (S.pen ? S.pen.k : 0); }, get playing() { return !!S && (S.turnNo > 0 || S.n > 0) && !over && !sh.net; },
+    last() {
+      if (pens()) { const l = S.pen.last; return l ? TEAM[l.side] + '’s ' + ['defender shoots down the middle', 'midfielder shoots left', 'forward shoots right'][l.type] + ', the keeper dives ' + ['left', 'to the middle', 'right'][l.dive] + ': ' + (l.goal ? 'GOAL!' : 'saved!') : 'No goal after ' + 2 * S.half + ' turns: a penalty shoot-out!'; }
+      if (!dmM) return ''; const [sd, d] = dmM, r = ROLE_N[fbRole(d.i)].toLowerCase();
+      if (d.bt < 0) return TEAM[sd] + ' moves a ' + r + '.';
+      if (fbIsGoal(d.bt)) return 'GOAL! ' + TEAM[sd] + '’s ' + r + ' shoots into the net' + (fbGoalOf(d.bt) === sd ? ' — an own goal!' : '!');
+      return TEAM[sd] + '’s ' + r + ' kicks the ball' + (S.turn === sd && S.n < 4 ? '. A teammate may kick it on: a pass!' : '.'); },
+    result() { return over ? TEAM[S.winner] + ' wins! ' + (S.why === 'pens' ? 'On penalties, ' + fbPenGoals(S).join('–') + '.' : S.why === 'goal' ? 'A golden goal.' : 'Full time: ' + S.score.join('–') + '.') : ''; }
+  },
+  sh, get L() { return L; }, get S() { return S; }, get over() { return over; }, get log() { return log; }, get st() { return st; }, get thinking() { return thinking; }, get me() { return me; }, get flip() { return flip; }, get busy() { return sh.busy; }, get anims() { return anims.length; },
+  ts: x => { TS = x; }, newGame, doMove, draw, pmH, pen: (s, c) => penChoose(s, c), ask: () => penSideToAsk(),
+  xy: p => { const [x, y] = ptXY(p), r = cv.getBoundingClientRect(); return [r.left + x / W * r.width, r.top + y / H * r.height]; },
+  icon: (size, mask) => {                                            // app icon: a ball on a pitch with a red and a blue player
+    const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), k = size / 512; g.scale(k, k);
+    g.fillStyle = '#1d5e2a'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.06)'; g.fillRect(0, i * 64, 512, 64); }
+    const s = mask ? .78 : 1; g.translate(256, 256); g.scale(s, s); g.translate(-256, -256);
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 10; g.beginPath(); g.moveTo(40, 256); g.lineTo(472, 256); g.stroke(); g.beginPath(); g.arc(256, 256, 120, 0, 7); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 3; for (let x = 64; x < 512; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 512); g.stroke(); g.beginPath(); g.moveTo(0, x); g.lineTo(512, x); g.stroke(); }
+    disc(g, 128, 384, 9, 1, 62); disc(g, 384, 128, 20, 1, 62); ball(g, 256, 256, 70);
+    return c.toDataURL('image/png');
+  }
+});
+})();
+</script>
+<script src="../demo.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

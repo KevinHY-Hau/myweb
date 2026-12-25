@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chapter 70 · Tafl, the Viking board game</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2b2116">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tafl">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="../style.css">
+<style>
+/* Fallback copy of the site variables, so the page still looks right without ../style.css */
+:root{
+  --bg:#0d1117; --fg:#e6edf3; --accent:#f59e0b; --accent-light:#fbbf24; --border:#181C22;
+  --font:"Inter","Segoe UI",sans-serif;
+  --panel:rgba(255,255,255,.05); --panel2:rgba(255,255,255,.08);
+  --muted:#8b98a9; --line:rgba(255,255,255,.1); --shadow:0 4px 20px rgba(0,0,0,.2);
+}
+:root[data-theme="light"]{
+  --bg:#f6f8fa; --fg:#1f2328; --accent-light:#b45309; --border:#d8dee4;
+  --panel:rgba(0,0,0,.035); --panel2:rgba(0,0,0,.07); --muted:#59636e; --line:rgba(0,0,0,.13);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.6;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:2rem;transition:background .25s,color .25s}
+@media(max-width:600px){body{padding:1rem}}
+header{text-align:center;margin-bottom:1.5rem}
+header h1{font-size:2.4rem;color:var(--accent);margin-bottom:.25rem}
+header h2.ch{font-size:1.6rem;color:var(--accent);margin-bottom:.25rem}
+header p{color:var(--accent-light);font-weight:500}
+.tools{margin-top:.8rem}
+main{width:100%;max-width:var(--main-w,560px);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.2rem;box-shadow:var(--shadow);text-align:left}
+@media(max-width:600px){main{padding:.8rem}}
+footer{width:100%;max-width:1100px;margin-top:auto;padding:1.5rem 0 0;font-size:.9rem;color:var(--muted);border-top:1px solid var(--border);text-align:center}
+footer a{color:var(--accent-light)}
+.copyright{font-size:.8rem;opacity:.7;margin:.5rem 0}
+.credit{font-size:.82rem;opacity:.85;max-width:760px;margin:.6rem auto}
+.btn{appearance:none;display:inline-block;border:1px solid var(--line);background:var(--panel2);color:var(--fg);padding:.5rem 1rem;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn.primary{background:var(--accent);color:#000;border-color:transparent}
+.btn.sm{padding:.3rem .7rem;font-size:14px}
+.hint{margin-top:.8rem;font-size:.9rem;color:var(--muted);text-align:center}
+/* overlay card: put inside a position:relative game area */
+.ov{position:absolute;inset:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(238,228,218,.72);z-index:5;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
+:root[data-theme="dark"] .ov{background:rgba(13,17,23,.78)}
+.ov.show{opacity:1;pointer-events:auto}
+.ov h3{font-size:clamp(28px,8vw,46px);color:var(--accent);margin:0}
+.ov p{margin:0;color:var(--fg)}
+/* settings panel rows (KIT.settings) */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:.25rem 0;font-size:14px}
+.set-row input[type=range]{width:55%}
+/* toast */
+.kit-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--line);color:var(--fg);padding:.5rem 1rem;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;backdrop-filter:blur(6px)}
+.kit-toast.show{opacity:1;transform:translateX(-50%)}
+/* the site's body fade-in leaves a transform behind (breaks fixed/fullscreen children): use opacity only */
+body{animation:kitFade .8s ease-in forwards}
+@keyframes kitFade{from{opacity:0}to{opacity:1}}
+
+/* installed-app mode (opened from the home screen): game first, site chrome out of the way */
+html.app{overscroll-behavior:none}
+html.app body{padding-top:calc(.6rem + env(safe-area-inset-top));padding-bottom:calc(.6rem + env(safe-area-inset-bottom));padding-left:calc(.8rem + env(safe-area-inset-left));padding-right:calc(.8rem + env(safe-area-inset-right))}
+html.app header{margin-bottom:.6rem}
+html.app header h1,html.app header p,html.app header br{display:none}
+html.app header h2.ch{font-size:1.1rem;margin:0}
+html.app footer p:not(.credit){display:none}
+html.app footer{border-top:0;padding-top:.5rem}
+html{-webkit-tap-highlight-color:transparent}
+button,.btn{touch-action:manipulation}
+
+:root{--main-w:700px}
+.twrap{display:flex;flex-direction:column;gap:8px}
+.thead{display:flex;gap:6px}
+.tstat{flex:1;text-align:center;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 4px;min-width:0}
+.tstat small{display:block;font-size:10px;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.tstat b{font-size:15px;color:var(--accent-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tmsg{min-height:2.6em;font-weight:700;font-size:14px;text-align:center}
+.tboardwrap{position:relative;width:100%;max-width:640px;margin:0 auto}
+.cv{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.tbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}.tbar .kl{color:var(--muted);font-size:13px}
+.tbar>span{display:inline-flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tbar .btn.on{background:var(--accent);color:#000;border-color:transparent}
+.rec{text-align:center;font-size:12.5px;color:var(--muted);min-height:1.2em}
+.dicerow{display:flex;align-items:center;justify-content:center;gap:14px}
+#die{font-size:68px;line-height:1;width:92px;height:92px;display:flex;align-items:center;justify-content:center;background:#fff;color:#222;border-radius:18px;border:5px solid #888;box-shadow:0 3px 8px rgba(0,0,0,.35);user-select:none;cursor:pointer}
+#die.roll{animation:dshake .18s linear infinite}
+@keyframes dshake{0%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-4px)}100%{transform:rotate(-8deg) translateY(0)}}
+#rollBtn{font-size:18px;padding:12px 22px}
+.rules{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:14px;line-height:1.55;text-align:left}
+.rules h2{margin:0 0 6px;font-size:18px;color:var(--accent-light)}
+.rules h3{margin:12px 0 4px;font-size:15px;color:var(--accent-light)}
+.rules p{margin:4px 0}.rules ul{margin:4px 0;padding-left:20px}.rules li{margin:3px 0}
+@media (max-width:480px){.tbar .btn.sm{padding:6px 8px;font-size:13px}#die{width:76px;height:76px;font-size:54px}}
+.cv.sh{cursor:pointer}
+@media (max-width:600px){body{padding:.7rem}main{padding:.55rem}}
+.moves{max-height:5.4em;overflow:auto;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.5}.moves b{color:var(--fg)}.moves i{font-style:normal;color:var(--accent-light)}
+.tpanel{margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--panel)}
+.tpanel select{max-width:58%}
+.vbar .btn.sm small{display:block;font-size:10.5px;font-weight:600;opacity:.75;line-height:1.1}
+.rules .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:6px 0}
+.rules .grid div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel)}
+.rules .grid b{color:var(--accent-light)}
+.rules table{border-collapse:collapse;font-size:13px;width:100%}.rules td,.rules th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.rules .tw{overflow-x:auto}
+
+</style>
+<!--dark-form-fix--><style id="dark-form-fix">
+/* Written by Claude (AI). Makes dropdown lists, text boxes and text selection readable in both themes. */
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"] select,:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] input:not([type]),:root[data-theme="dark"] input[type="text"],:root[data-theme="dark"] input[type="search"],
+:root[data-theme="dark"] input[type="number"],:root[data-theme="dark"] input[type="email"],:root[data-theme="dark"] input[type="url"],
+:root[data-theme="dark"] input[type="password"]{background-color:#1c2128;color:#e6edf3;border-color:rgba(255,255,255,.22)}
+:root[data-theme="dark"] option,:root[data-theme="dark"] optgroup{background-color:#1c2128;color:#e6edf3}
+:root[data-theme="dark"] option:checked,:root[data-theme="dark"] option:hover{background-color:#b45309;color:#fff}
+:root[data-theme="light"] select,:root[data-theme="light"] textarea,
+:root[data-theme="light"] input:not([type]),:root[data-theme="light"] input[type="text"],:root[data-theme="light"] input[type="search"],
+:root[data-theme="light"] input[type="number"],:root[data-theme="light"] input[type="email"],:root[data-theme="light"] input[type="url"],
+:root[data-theme="light"] input[type="password"]{background-color:#fff;color:#1f2328}
+:root[data-theme="light"] option,:root[data-theme="light"] optgroup{background-color:#fff;color:#1f2328}
+:root[data-theme="dark"] ::selection{background:#f59e0b;color:#111}
+:root[data-theme="light"] ::selection{background:#fcd34d;color:#111}
+select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #f59e0b;outline-offset:1px}
+</style><!--/dark-form-fix-->
+</head>
+<body>
+<header>
+  <h1>Kevin HY Hau - Hello World 👋 </h1><br>
+  <h2 class="ch">Tafl · Viking chess</h2>
+  <p>Chapter 70 · The board game of the Vikings. The king and his guards try to break out to the edge of the board; twice as many attackers try to trap him. Brandubh, Tablut, Fetlar and Copenhagen rules, against the computer, a friend on this screen, or a friend online</p>
+  <div class="tools"><button class="btn" id="themeBtn" type="button" title="Switch light / dark">🌙 Dark</button></div>
+</header>
+<main>
+<div class="twrap">
+  <div class="thead">
+    <div class="tstat"><small>TURN</small><b id="s1">Attackers</b></div>
+    <div class="tstat"><small>MOVE</small><b id="s2">1</b></div>
+    <div class="tstat"><small>ATT – DEF</small><b id="s3">24–12</b></div>
+    <div class="tstat"><small>QUIET</small><b id="s4">0/200</b></div>
+  </div>
+  <div class="tmsg" id="msg">Your move</div>
+  <div class="tboardwrap" id="wrap">
+    <canvas id="cv" class="cv" aria-label="Tafl board"></canvas>
+    <div class="ov" id="ovEnd"><h3 id="endH">The king escapes</h3><p id="endP"></p><div class="tbar"><button class="btn primary" data-act="restart" type="button">Play again</button><button class="btn" data-act="closeov" type="button">Close</button></div></div>
+  </div>
+  <div class="tbar">
+    <button class="btn sm" id="bUndo" data-act="undo" type="button">↩ Undo</button>
+    <button class="btn sm" id="bHint" data-act="hint" type="button">💡 Hint</button>
+    <button class="btn sm" data-act="flip" type="button">🔃 Turn board</button>
+    <button class="btn sm" id="bNew" data-act="restart" type="button">🔄 New game</button>
+  </div>
+  <div class="tbar keep"><span class="kl">Play:</span><span id="oppBar"></span></div>
+  <div class="tbar keep vbar"><span class="kl">Game:</span><span id="vBar"></span></div>
+  <div class="tbar"><span class="kl">Level:</span><span id="lvBar"></span></div>
+  <div class="tbar" id="colRow"><span class="kl">You are:</span><span id="colBar"></span></div>
+  <div class="moves" id="moves"></div>
+  <div class="rec" id="recLine"></div>
+  <div id="panel" class="tpanel"></div>
+  <div id="iosHint" class="hint" style="display:none">📲 To install: tap Share, then “Add to Home Screen”.</div>
+  <button class="btn sm" id="installBtn" style="display:none;margin:.5rem auto" type="button">Install app</button>
+
+  <section class="rules" id="rules">
+    <h2>📖 How to play Tafl</h2>
+    <p><b>Tafl</b> (Old Norse for “table”) is the family of board games the Vikings played before chess reached the North. It is <b>not a fair fight</b>: one side has a king and a small guard in the middle, the other side has twice as many attackers round the edges.</p>
+    <div class="grid">
+      <div><b>🛡️ Defenders (light)</b><br>Win if the <b>king escapes</b>: to a <b>corner</b> (Brandubh, Fetlar, Copenhagen) or to <b>any edge square</b> (Tablut).</div>
+      <div><b>⚔️ Attackers (dark)</b><br>Win if they <b>capture the king</b>. They always move first.</div>
+    </div>
+    <h3>Moving</h3>
+    <ul>
+      <li>Every piece, the king too, moves like a chess <b>rook</b>: any distance in a straight line, never diagonally, never jumping over a piece.</li>
+      <li>The centre square is the <b>throne</b> (and in corner games the four <b>corners</b> are special too). Only the king may stop on them. Any piece may pass over the empty throne.</li>
+    </ul>
+    <h3>Capturing</h3>
+    <ul>
+      <li><b>Sandwich</b> an enemy piece between two of yours, in a line (not diagonally), and it is removed. You must make the sandwich <b>by moving</b>: stepping in between two enemies yourself is safe.</li>
+      <li>The <b>corners</b> and the <b>empty throne</b> count as an enemy piece, so you can be squashed against them. The throne with the king on it only helps the defenders.</li>
+      <li>The <b>king is armed</b>: he can be one side of a sandwich.</li>
+    </ul>
+    <h3>Capturing the king</h3>
+    <ul>
+      <li><b>Brandubh and Tablut:</b> sandwich him with two attackers like any piece. But on the throne you need all <b>four</b> sides, and right next to the throne you need the other <b>three</b> sides.</li>
+      <li><b>Fetlar and Copenhagen:</b> always surround him on all <b>four</b> sides (or three sides plus the throne). The king on the board edge cannot be captured.</li>
+    </ul>
+    <h3>Copenhagen extras (the modern tournament rules)</h3>
+    <ul>
+      <li><b>Shieldwall:</b> a row of 2 or more pieces along the edge, each with an enemy right in front of it, is captured all at once when the enemy closes both ends of the row (a corner can close one end). A king in the row is not captured.</li>
+      <li><b>Exit fort:</b> the defenders also win if the king sits on the edge, can still move, and his guards round him can never be captured.</li>
+      <li><b>Encirclement:</b> the attackers also win if they shut the king and every defender inside an unbroken ring.</li>
+      <li><b>Repetition:</b> the same position a third time is a <b>loss for the defenders</b>. In the other games it is a draw.</li>
+    </ul>
+    <h3>Also, in every game here</h3>
+    <ul>
+      <li>A side that cannot move loses.</li>
+      <li>200 moves in a row (100 each) with no capture is a draw, so a game cannot go on for ever.</li>
+    </ul>
+    <h3>The four games</h3>
+    <div class="tw"><table>
+      <tr><th>Game</th><th>Board</th><th>Pieces</th><th>King escapes to</th><th>King is caught by</th></tr>
+      <tr><td><b>Brandubh</b> (Ireland)</td><td>7×7</td><td>8 v 4 + king</td><td>a corner</td><td>2 (4 on / 3 next to the throne)</td></tr>
+      <tr><td><b>Tablut</b> (Sápmi, Lapland)</td><td>9×9</td><td>16 v 8 + king</td><td>any edge</td><td>2 (4 on / 3 next to the throne)</td></tr>
+      <tr><td><b>Fetlar Hnefatafl</b> (Shetland)</td><td>11×11</td><td>24 v 12 + king</td><td>a corner</td><td>4 sides</td></tr>
+      <tr><td><b>Copenhagen Hnefatafl</b></td><td>11×11</td><td>24 v 12 + king</td><td>a corner or an exit fort</td><td>4 sides, + shieldwall, encirclement</td></tr>
+    </table></div>
+    <h3>Tips</h3>
+    <ul>
+      <li><b>Defenders:</b> look for a <b>fork</b>, a square where the king has two open lines to two escape squares. The attackers can only block one.</li>
+      <li><b>Attackers:</b> block the corners early (the squares right beside them are deadly if the king gets there), keep your pieces in pairs so they cannot be sandwiched, and close the ring slowly.</li>
+      <li>The board warns you (orange line) when the king has an open line to an escape square.</li>
+    </ul>
+    <h3>Playing here</h3>
+    <ul>
+      <li>Tap a piece, then a square, or drag it. Dots show where it can go.</li>
+      <li><b>Pass and play</b> lets two people share the screen. <b>2 players, online</b> makes a QR code for a friend's phone; the host picks the game, and you swap sides every rematch (the fair way to play an unfair game).</li>
+      <li>The computer: Easy makes mistakes, Normal looks 3 moves ahead, Hard thinks for about 1.5 seconds per move.</li>
+    </ul>
+  </section>
+</div>
+
+</main>
+<footer>
+  <p>🚀 Built and deployed by <strong>Kevin Hon Yin Hau</strong> </p>
+  <p>
+    <a href="https://www.linkedin.com/in/kevin-hon-yin-h-799a1413/">Linkedin</a>
+    <br>
+    <a href="../index.html">Home</a>
+  </p>
+  <p class="credit">🤖 This chapter was written entirely by Claude, an AI assistant made by Anthropic, at Kevin's request. Tafl games were played across Northern Europe from about 400 AD until chess replaced them in the 12th century; their rules were never fully written down. Tablut comes from Carl Linnaeus's 1732 Lapland diary (with the two-attacker king capture of the corrected translation), Brandubh is the common modern reconstruction, Fetlar and Copenhagen are the modern rules of the Fetlar revival and the World Tafl Federation (source: Wikipedia “Tafl games” and aagenielsen.dk). Drawings, sounds, rules code and the computer player are Claude's own.</p>
+  <p class="copyright">© 2026 Kevin HY Hau. All rights reserved.</p>
+</footer>
+<script>
+/* KIT core: namespace + tiny helpers. Everything else hangs off window.KIT. */
+(function (g) {
+  const KIT = g.KIT = g.KIT || {};
+  KIT.$ = id => document.getElementById(id);
+  KIT.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  KIT.lerp = (a, b, t) => a + (b - a) * t;
+  /* setText: touch the DOM only when the text really changed */
+  KIT.setText = (el, v) => { v = String(v); if (el._t !== v) { el._t = v; el.textContent = v; } };
+  /* el('div', {class:'x'}, 'text') */
+  KIT.el = (tag, attrs, html) => { const e = document.createElement(tag); for (const k in (attrs || {})) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; };
+})(window);
+
+/* KIT.store: safe localStorage. Never throws. Merges saved data over defaults.
+   const S = KIT.store('kevinhyhau.ch15.v1', {best:0});  S.st.best = 5;  S.save(); */
+(function () {
+  KIT.store = function (key, defaults) {
+    const st = JSON.parse(JSON.stringify(defaults || {}));
+    try { Object.assign(st, JSON.parse(localStorage.getItem(key) || '{}')); } catch (e) {}
+    const save = () => { try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {} };
+    const reset = () => { try { localStorage.removeItem(key); } catch (e) {} };
+    return { st, save, reset };
+  };
+})();
+
+/* KIT.rng: seeded random numbers (mulberry32). Same seed = same sequence. */
+(function () {
+  const mulberry = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  KIT.rng = {
+    mulberry, hash,
+    fromString: s => mulberry(hash(String(s))),
+    /* daily(): everyone gets the same generator on the same (UTC) date */
+    dailySeed: (salt) => hash((salt || '') + new Date().toISOString().slice(0, 10)),
+    daily: salt => mulberry(KIT.rng.dailySeed(salt)),
+    int: (r, n) => Math.floor(r() * n),
+    pick: (r, arr) => arr[Math.floor(r() * arr.length)],
+    shuffle: (r, arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  };
+})();
+
+/* KIT.loop: requestAnimationFrame loop with a capped time step and auto-pause when the tab is hidden.
+   const L = KIT.loop((dt, t) => update(dt), dt => draw());  L.start();  L.paused = true; */
+(function () {
+  KIT.loop = function (update, draw, maxDt) {
+    maxDt = maxDt || 0.05; let last = 0, raf = 0, t = 0;
+    const L = { paused: false, running: false,
+      start() { if (L.running) return; L.running = true; last = performance.now(); raf = requestAnimationFrame(tick); },
+      stop() { L.running = false; cancelAnimationFrame(raf); } };
+    function tick(now) {
+      if (!L.running) return;
+      const dt = Math.min(maxDt, (now - last) / 1000); last = now;
+      if (!L.paused) { t += dt; update && update(dt, t); }
+      draw && draw(dt, t);
+      raf = requestAnimationFrame(tick);
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { L.paused = true; L.onHide && L.onHide(); } else { L.paused = false; last = performance.now(); } });   // coming back to the tab must un-freeze the loop (games keep their own pause state)
+    return L;
+  };
+})();
+
+/* KIT.canvas: fixed logical size on any screen + sharp on retina. KIT.cache: paint once, draw many times. */
+(function () {
+  /* const C = KIT.canvas(el, 960, 540);  C.ctx draws in 960x540 units whatever the real size is. Call C.fit() on resize. */
+  KIT.canvas = function (cv, W, H, maxDpr) {
+    const ctx = cv.getContext('2d'), C = { ctx, W, H, dpr: 1, fit };
+    function fit() {
+      const r = cv.getBoundingClientRect(); C.dpr = Math.min(maxDpr || 2, window.devicePixelRatio || 1);
+      cv.width = Math.round(r.width * C.dpr); cv.height = Math.round(r.height * C.dpr);
+      ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    }
+    fit(); window.addEventListener('resize', fit);
+    /* convert a pointer event to logical coordinates */
+    C.pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+    return C;
+  };
+  /* const bg = KIT.cache(960, 540, ctx => paintBackground(ctx));  then ctx.drawImage(bg, 0, 0) each frame */
+  KIT.cache = function (w, h, paint) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); return c;
+  };
+})();
+
+/* KIT.sfx: synthesised sounds, no files. AudioContext starts on the first tap (browsers require that).
+   const A = KIT.sfx(() => S.st.sound);   A.beep(440, .1, 'square', .15);  A.noise(.2, .2);  A.slide(800, 200, .3) */
+(function () {
+  KIT.sfx = function (isOn) {
+    let ac = null; const on = () => (isOn ? isOn() : true);
+    const get = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; };
+    ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, get, { once: true }));
+    const A = {
+      get ctx() { return ac; },
+      beep(f, d, type, vol, when) { if (!on()) return; const c = get(); if (!c) return; const t = c.currentTime + (when || 0), o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(vol == null ? .15 : vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02); },
+      slide(f1, f2, d, type, vol) { if (!on()) return; const c = get(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sawtooth'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d); g.gain.setValueAtTime(vol == null ? .12 : vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02); },
+      noise(d, vol) { if (!on()) return; const c = get(); if (!c) return; const n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+        for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = vol == null ? .2 : vol; s.connect(g).connect(c.destination); s.start(); }
+    };
+    return A;
+  };
+})();
+
+/* KIT.settings: one schema describes the whole settings panel, the saved data and the Randomise button.
+   schema item: {id, label, type:'range'|'check'|'select', min, max, step, options:[[value,label]], def, show:(st)=>bool}
+   const P = KIT.settings(schema, S.st, $('panel'), () => { S.save(); apply(); });  P.randomise(); P.refresh(); */
+(function () {
+  KIT.settings = function (schema, st, host, onChange) {
+    const rows = {};
+    schema.forEach(s => { if (st[s.id] === undefined) st[s.id] = s.def; });
+    /* clamp everything against the schema so bad saved data can't break the game */
+    function sanitise() { schema.forEach(s => {
+      if (s.type === 'range') st[s.id] = KIT.clamp(+st[s.id] || 0, s.min, s.max);
+      else if (s.type === 'check') st[s.id] = !!st[s.id];
+      else if (s.type === 'select' && !s.options.some(o => o[0] === st[s.id])) st[s.id] = s.def; }); }
+    sanitise();
+    schema.forEach(s => {
+      const row = KIT.el('label', { class: 'set-row' }); let inp;
+      row.appendChild(KIT.el('span', { class: 'set-name' }, s.label));
+      if (s.type === 'range') { inp = KIT.el('input', { type: 'range', min: s.min, max: s.max, step: s.step || 1 }); }
+      else if (s.type === 'check') { inp = KIT.el('input', { type: 'checkbox' }); }
+      else { inp = KIT.el('select', {}, s.options.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')); }
+      inp.addEventListener('input', () => { st[s.id] = s.type === 'check' ? inp.checked : s.type === 'range' ? +inp.value : inp.value; refresh(); onChange && onChange(s.id); });
+      row.appendChild(inp); host.appendChild(row); rows[s.id] = { row, inp, s };
+    });
+    function refresh() { sanitise(); schema.forEach(s => { const r = rows[s.id]; if (s.type === 'check') r.inp.checked = st[s.id]; else r.inp.value = st[s.id];
+      r.row.style.display = !s.show || s.show(st) ? '' : 'none'; }); }
+    function randomise(r) { r = r || Math.random; schema.forEach(s => { if (s.noRandom) return;
+      if (s.type === 'range') { const k = Math.round(r() * ((s.max - s.min) / (s.step || 1))); st[s.id] = s.min + k * (s.step || 1); }
+      else if (s.type === 'check') st[s.id] = r() < .5; else st[s.id] = s.options[Math.floor(r() * s.options.length)][0]; }); refresh(); onChange && onChange('*'); }
+    refresh();
+    return { refresh, randomise, reset() { schema.forEach(s => st[s.id] = s.def); refresh(); onChange && onChange('*'); } };
+  };
+})();
+
+/* KIT.ui: theme switch, toast, overlay cards, delegated button actions. */
+(function () {
+  const $ = KIT.$;
+  KIT.ui = {
+    /* theme(btn, st, save): st.dark true/false, toggled by a button */
+    theme(btn, st, save) {
+      const apply = () => { document.documentElement.dataset.theme = st.dark === false ? 'light' : 'dark'; btn.textContent = st.dark === false ? '☀️ Light' : '🌙 Dark'; };
+      btn.onclick = () => { st.dark = st.dark === false; apply(); save && save(); }; apply();
+    },
+    /* toast('Saved') - small message that fades away */
+    toast(msg, ms) {
+      let t = $('kitToast'); if (!t) { t = KIT.el('div', { id: 'kitToast', class: 'kit-toast' }); document.body.appendChild(t); }
+      t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms || 1800);
+    },
+    /* overlays(ids): show/hide cards that use class .ov  ->  O.show('ovWin'), O.hide('ovWin'), O.hideAll(), O.open('ovWin') */
+    overlays(ids) {
+      const O = { show(id) { $(id).classList.add('show'); }, hide(id) { $(id).classList.remove('show'); }, open: id => $(id).classList.contains('show'),
+        hideAll() { ids.forEach(i => $(i).classList.remove('show')); } };
+      return O;
+    },
+    /* actions(root, {again(){...}, home(){...}}): one click handler for every [data-act] button */
+    actions(root, table) {
+      root.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && table[b.dataset.act]) table[b.dataset.act](b, e); });
+    }
+  };
+})();
+
+/* KIT.input: keyboard table, swipe, and the test hook. */
+(function () {
+  KIT.input = {
+    /* keys({ArrowLeft:0, a:0}, v => move(v))  - one table, arrows and WASD share code. Ignores Ctrl/Cmd/Alt combos. */
+    keys(table, fn) {
+      window.addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key in table ? e.key : e.key.toLowerCase();
+        if (k in table) { e.preventDefault(); fn(table[k], e); } });
+    },
+    /* swipe(el, dir => ..., 24) - dir: 0 left, 1 up, 2 right, 3 down. Add CSS touch-action:none to el. */
+    swipe(el, fn, min) {
+      let sx = 0, sy = 0, down = false; min = min || 24;
+      el.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sy = e.clientY; });
+      window.addEventListener('pointerup', e => { if (!down) return; down = false; const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < min) return; fn(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 2) : (dy < 0 ? 1 : 3)); });
+      el.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+    },
+    /* pointer(el, {down(p,e), move(p,e), up(p,e)}) with positions in element pixels (or pass canvas helper C.pos) */
+    pointer(el, h, toPos) {
+      toPos = toPos || (e => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; });
+      el.addEventListener('pointerdown', e => h.down && h.down(toPos(e), e));
+      el.addEventListener('pointermove', e => h.move && h.move(toPos(e), e));
+      window.addEventListener('pointerup', e => h.up && h.up(toPos(e), e));
+    }
+  };
+  /* test hook: KIT.hook({move, newGame, get score(){...}}) -> window.__g  (bots and Playwright use this) */
+  KIT.hook = obj => { window.__g = obj; return obj; };
+})();
+
+/* KIT.pwa: make a page behave like an installed app.
+   KIT.pwa.register('sw.js')   offline support (needs https or localhost)
+   KIT.pwa.hint(el)            shows el on iPhone/iPad Safari when not installed ("Share, Add to Home Screen")
+   KIT.pwa.installButton(btn)  shows btn on Android/Chrome when the browser offers to install
+   When opened from the home screen the <html> gets class "app" (CSS hides the site header there). */
+(function () {
+  const ua = navigator.userAgent || '';
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  if (standalone) document.documentElement.classList.add('app');
+  let deferred = null;
+  KIT.pwa = {
+    ios, app: standalone,
+    register(url) { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => navigator.serviceWorker.register(url || 'sw.js').catch(() => {})); },
+    hint(el) { if (el && ios && !standalone) el.style.display = ''; },
+    installButton(btn) {
+      if (!btn) return;
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.style.display = ''; });
+      btn.addEventListener('click', () => { if (!deferred) return; deferred.prompt(); deferred = null; btn.style.display = 'none'; });
+      window.addEventListener('appinstalled', () => { btn.style.display = 'none'; });
+    }
+  };
+})();
+
+</script>
+<script src="../qrcode.js"></script>
+<script src="../online.js"></script>
+<script>
+/* Tafl (Viking chess). The rules first, then the computer player. No drawing here.
+   Board: Int8Array(n*n), index = row*n + col, row 0 = the top row, col 0 = file a.
+   Pieces: 0 empty, 1 attacker, 2 defender, 3 king.  Sides: 1 = attackers (they move first), 2 = defenders (the king's side).
+   A move is one number: from * 256 + to.
+   state = { v: variant id, b, turn: 1|2, half: plies since the last capture, ply, res: null | { winner: 1|2|0, why }, caps: [captured squares] } */
+'use strict';
+const TF_VARIANTS = {
+  brandubh: { name: 'Brandubh', size: '7×7', n: 7, escape: 'corner', king: 'two', shield: false, fort: false, encircle: false, repLoss: false,
+    rows: ['...A...', '...A...', '...D...', 'AADKDAA', '...D...', '...A...', '...A...'] },
+  tablut: { name: 'Tablut', size: '9×9', n: 9, escape: 'edge', king: 'two', shield: false, fort: false, encircle: false, repLoss: false,
+    rows: ['...AAA...', '....A....', '....D....', 'A...D...A', 'AADDKDDAA', 'A...D...A', '....D....', '....A....', '...AAA...'] },
+  fetlar: { name: 'Fetlar Hnefatafl', size: '11×11', n: 11, escape: 'corner', king: 'four', shield: false, fort: false, encircle: false, repLoss: false,
+    rows: ['...AAAAA...', '.....A.....', '...........', 'A....D....A', 'A...DDD...A', 'AA.DDKDD.AA', 'A...DDD...A', 'A....D....A', '...........', '.....A.....', '...AAAAA...'] },
+  copenhagen: { name: 'Copenhagen Hnefatafl', size: '11×11', n: 11, escape: 'corner', king: 'four', shield: true, fort: true, encircle: true, repLoss: true,
+    rows: ['...AAAAA...', '.....A.....', '...........', 'A....D....A', 'A...DDD...A', 'AA.DDKDD.AA', 'A...DDD...A', 'A....D....A', '...........', '.....A.....', '...AAAAA...'] }
+};
+const TF_IDS = ['brandubh', 'tablut', 'fetlar', 'copenhagen'];
+let TF_QUIET = 200;                       // plies without a capture: the game is a draw
+const tfSide = p => (p === 1 ? 1 : p ? 2 : 0);
+
+/* ---------- geometry, built once per variant ---------- */
+const TF_G = {};
+function tfGeo(id) {
+  if (TF_G[id]) return TF_G[id];
+  const V = TF_VARIANTS[id], n = V.n, N = n * n, h = n >> 1, throne = h * n + h;
+  const corner = new Uint8Array(N), edge = new Uint8Array(N), restr = new Uint8Array(N), esc = new Uint8Array(N), nearThrone = new Uint8Array(N);
+  const nb = [], ray = [];                          // nb[sq][d]: neighbour in direction d (-1 off the board); ray[sq][d]: squares in that direction
+  const DR = [-1, 1, 0, 0], DC = [0, 0, -1, 1];     // up, down, left, right
+  for (let sq = 0; sq < N; sq++) {
+    const r = (sq / n) | 0, c = sq % n;
+    edge[sq] = r === 0 || c === 0 || r === n - 1 || c === n - 1 ? 1 : 0;
+    if ((r === 0 || r === n - 1) && (c === 0 || c === n - 1) && V.escape === 'corner') corner[sq] = 1;
+    nb[sq] = []; ray[sq] = [];
+    for (let d = 0; d < 4; d++) {
+      const rr = r + DR[d], cc = c + DC[d]; nb[sq][d] = rr >= 0 && rr < n && cc >= 0 && cc < n ? rr * n + cc : -1;
+      const ry = []; for (let k = 1; ; k++) { const a = r + DR[d] * k, b = c + DC[d] * k; if (a < 0 || a >= n || b < 0 || b >= n) break; ry.push(a * n + b); } ray[sq][d] = ry;
+    }
+  }
+  for (let sq = 0; sq < N; sq++) { restr[sq] = sq === throne || corner[sq] ? 1 : 0; esc[sq] = V.escape === 'corner' ? corner[sq] : edge[sq]; }
+  for (let d = 0; d < 4; d++) nearThrone[nb[throne][d]] = 1;
+  const corners = []; for (let sq = 0; sq < N; sq++) if (corner[sq]) corners.push(sq);
+  return TF_G[id] = { id, V, n, N, throne, corner, edge, restr, esc, nearThrone, nb, ray, corners, DR, DC };
+}
+
+/* ---------- states ---------- */
+function tfNew(id) {
+  if (!TF_VARIANTS[id]) id = 'copenhagen';
+  const G = tfGeo(id), b = new Int8Array(G.N);
+  G.V.rows.forEach((row, r) => { for (let c = 0; c < G.n; c++) b[r * G.n + c] = '.ADK'.indexOf(row[c]); });
+  return { v: id, b, turn: 1, half: 0, ply: 0, res: null, caps: [] };
+}
+function tfFromRows(id, rows, turn) { const s = tfNew(id), n = s.b.length; for (let i = 0; i < n; i++) s.b[i] = '.ADK'.indexOf(rows[(i / rows.length) | 0][i % rows.length]); s.turn = turn || 1; return s; }
+const tfKey = s => s.turn + ':' + Array.prototype.join.call(s.b, '');
+const tfSq = (n, sq) => 'abcdefghijklm'[sq % n] + (n - ((sq / n) | 0));
+const tfSqOf = (n, name) => (n - +name.slice(1)) * n + 'abcdefghijklm'.indexOf(name[0]);
+function tfCount(b) { let a = 0, d = 0, k = -1; for (let i = 0; i < b.length; i++) { const p = b[i]; if (p === 1) a++; else if (p === 2) d++; else if (p === 3) k = i; } return { a, d, k }; }
+
+/* ---------- moves ---------- */
+function tfGen(G, b, side, out) {                    // every legal move: slide like a rook; only the king may stop on the throne or a corner, anyone may pass over the empty throne
+  for (let sq = 0; sq < G.N; sq++) {
+    const p = b[sq]; if (!p || tfSide(p) !== side) continue; const king = p === 3, rs = G.ray[sq];
+    for (let d = 0; d < 4; d++) for (const t of rs[d]) {
+      if (b[t]) break;
+      if (G.restr[t] && !king) { if (t === G.throne) continue; break; }
+      out.push(sq << 8 | t);
+    }
+  }
+  return out;
+}
+function tfAnvil(G, b, c, side) {                    // can square c be the far side of a sandwich made by `side`?
+  const q = b[c]; if (q) return tfSide(q) === side;  // a friendly piece (the king is armed: he helps capture)
+  return G.corner[c] === 1 || c === G.throne;        // corners always hostile, the throne when empty
+}
+function tfKingTaken(G, b, k, from) {                // attacker just arrived at `from`, next to the king at k
+  if (G.V.king === 'four' || k === G.throne || G.nearThrone[k]) {
+    for (let d = 0; d < 4; d++) { const x = G.nb[k][d]; if (x < 0) return false; if (!(b[x] === 1 || (x === G.throne && b[x] === 0))) return false; }
+    return true;
+  }
+  for (let d = 0; d < 4; d++) if (G.nb[k][d] === from) { const o = G.nb[k][d ^ 1]; return o >= 0 && (b[o] === 1 || G.corner[o] === 1); }
+  return false;
+}
+function tfShield(G, b, t, side, caps) {             // Copenhagen shieldwall: a row of 2+ enemy pieces on the edge, bracketed at both ends, each with one of ours in front
+  const n = G.n, r = (t / n) | 0, c = t % n, lines = [];
+  if (r === 0) lines.push([2, 3, 1]); if (r === n - 1) lines.push([2, 3, 0]); if (c === 0) lines.push([0, 1, 3]); if (c === n - 1) lines.push([0, 1, 2]);   // [along dir, along dir, inward dir]
+  for (const [d1, d2, inw] of lines) for (const d of [d1, d2]) {
+    const row = []; let x = G.nb[t][d];
+    while (x >= 0 && b[x] && tfSide(b[x]) !== side) { row.push(x); x = G.nb[x][d]; }
+    if (row.length < 2 || x < 0) continue;
+    if (!((b[x] && tfSide(b[x]) === side) || G.corner[x])) continue;
+    if (!row.every(y => { const f = G.nb[y][inw]; return f >= 0 && b[f] && tfSide(b[f]) === side; })) continue;
+    for (const y of row) if (b[y] !== 3) { caps.push(y, b[y]); b[y] = 0; }
+  }
+}
+function tfMake(G, b, m, caps) {                     // play m on the raw board; captured (square, piece) pairs go into caps
+  const f = m >> 8, t = m & 255, p = b[f], side = tfSide(p); b[t] = p; b[f] = 0;
+  for (let d = 0; d < 4; d++) {
+    const a = G.nb[t][d]; if (a < 0) continue; const q = b[a]; if (!q || tfSide(q) === side) continue;
+    if (q === 3) { if (tfKingTaken(G, b, a, t)) { caps.push(a, 3); b[a] = 0; } continue; }
+    const c = G.nb[a][d]; if (c >= 0 && tfAnvil(G, b, c, side)) { caps.push(a, q); b[a] = 0; }
+  }
+  if (G.V.shield) tfShield(G, b, t, side, caps);
+}
+function tfUnmake(b, m, caps) { const f = m >> 8, t = m & 255; b[f] = b[t]; b[t] = 0; for (let i = 0; i < caps.length; i += 2) b[caps[i]] = caps[i + 1]; }
+
+/* ---------- Copenhagen extras ---------- */
+function tfFort(G, b) {                              // exit fort: the king is on the edge, can move, and the defenders round him cannot be broken
+  const k = tfCount(b).k; if (k < 0 || !G.edge[k]) return false;
+  const inR = new Uint8Array(G.N), q = [k], wall = []; inR[k] = 1;
+  while (q.length) { const s = q.pop(); for (let d = 0; d < 4; d++) { const x = G.nb[s][d]; if (x < 0 || inR[x]) continue; if (b[x] === 0) { inR[x] = 1; q.push(x); } else if (b[x] === 1) return false; else if (wall.indexOf(x) < 0) wall.push(x); } }
+  let room = 0; for (let d = 0; d < 4; d++) { const x = G.nb[k][d]; if (x >= 0 && b[x] === 0) room = 1; } if (!room) return false;
+  const inF = new Uint8Array(G.N), def = [];                // every defender starts "unbreakable"; any that two enemies could sandwich is dropped, until nothing changes
+  for (let i = 0; i < G.N; i++) if (b[i] === 2) { inF[i] = 1; def.push(i); }
+  const safe = x => x < 0 || inR[x] === 1 || inF[x] === 1;
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const y of def) { if (!inF[y]) continue; const nb = G.nb[y]; if ((safe(nb[0]) || safe(nb[1])) && (safe(nb[2]) || safe(nb[3]))) continue; inF[y] = 0; changed = true; }
+  }
+  return wall.every(y => inF[y] === 1);
+}
+function tfEncircled(G, b) {                         // every defender (and the king) is shut inside an unbroken ring of attackers
+  const seen = new Uint8Array(G.N), q = [];
+  for (let sq = 0; sq < G.N; sq++) if (G.edge[sq] && b[sq] !== 1) { seen[sq] = 1; q.push(sq); }
+  while (q.length) { const s = q.pop(); if (b[s] >= 2) return false; for (let d = 0; d < 4; d++) { const x = G.nb[s][d]; if (x >= 0 && !seen[x] && b[x] !== 1) { seen[x] = 1; q.push(x); } } }
+  return true;
+}
+
+/* ---------- public rules API ---------- */
+function tfLegal(s) { return s.res ? [] : tfGen(tfGeo(s.v), s.b, s.turn, []); }
+function tfApply(s, m) {
+  const G = tfGeo(s.v), b = s.b.slice(), caps = [], side = s.turn, king = b[m >> 8] === 3;
+  tfMake(G, b, m, caps);
+  const ns = { v: s.v, b, turn: 3 - side, half: caps.length ? 0 : s.half + 1, ply: s.ply + 1, res: null, caps: caps.filter((_, i) => i % 2 === 0) };
+  const t = m & 255;
+  if (king && G.esc[t]) ns.res = { winner: 2, why: 'escape' };
+  else if (ns.caps.some(x => s.b[x] === 3)) ns.res = { winner: 1, why: 'king' };
+  else if (side === 2 && G.V.fort && tfFort(G, b)) ns.res = { winner: 2, why: 'fort' };
+  else if (side === 1 && G.V.encircle && tfEncircled(G, b)) ns.res = { winner: 1, why: 'encircle' };
+  else if (!tfGen(G, b, ns.turn, []).length) ns.res = { winner: side, why: 'nomoves' };
+  else if (ns.half >= TF_QUIET) ns.res = { winner: 0, why: 'quiet' };
+  else if (ns.ply >= 1000) ns.res = { winner: 0, why: 'long' };
+  return ns;
+}
+function tfRepeat(s) { return TF_VARIANTS[s.v].repLoss ? { winner: 1, why: 'repetition' } : { winner: 0, why: 'repetition-draw' }; }   // the same position for the third time
+function tfName(s, m, ns) {                          // e.g. d1-d4 or d1-d4xd5
+  const n = TF_VARIANTS[s.v].n; return tfSq(n, m >> 8) + '-' + tfSq(n, m & 255) + (ns && ns.caps.length ? 'x' + ns.caps.map(x => tfSq(n, x)).join('x') : '');
+}
+function tfPerft(s, d) { if (d === 0 || s.res) return 1; let k = 0; for (const m of tfLegal(s)) k += tfPerft(tfApply(s, m), d - 1); return k; }
+function tfSetQuiet(v) { TF_QUIET = v; }
+
+/* ---------- the computer ---------- */
+const TF_WIN = 100000, TF_INF = 1e9;
+const TF_Z = (function () { let a = 0x9E3779B9 >>> 0; const r = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return (t ^ (t >>> 14)) >>> 0; }; const z = []; for (let i = 0; i < 4 * 121 * 2 + 4; i++) z.push(r()); return z; })();
+function tfBest(state, level, opts) {
+  opts = opts || {};
+  const G = tfGeo(state.v), V = G.V, b = state.b.slice(), root = state.turn, n = G.n, N = G.N;
+  const reps = opts.reps || null, rnd = opts.rnd || Math.random;
+  let nodes = 0, abort = false; const deadline = Date.now() + (opts.ms || (level === 'hard' ? 1500 : level === 'normal' ? 700 : 200));
+  let kingSq = tfCount(b).k;
+  const hist = new Int32Array(65536), killers = [];
+  const TT = new Map();
+  const kingFrom = caps => { for (let i = 1; i < caps.length; i += 2) if (caps[i] === 3) return caps[i - 1]; return -1; };
+  let H1 = 0, H2 = 0; const S1 = 0x5bd1e995, S2 = 0x1b873593;   // Zobrist hash of the position, kept up to date move by move
+  function zx(p, f, t, caps) { const i = (p * 121 + f) * 2, j = (p * 121 + t) * 2; H1 = (H1 ^ TF_Z[i] ^ TF_Z[j] ^ S1) >>> 0; H2 = (H2 ^ TF_Z[i + 1] ^ TF_Z[j + 1] ^ S2) >>> 0;
+    for (let c = 0; c < caps.length; c += 2) { const k = (caps[c + 1] * 121 + caps[c]) * 2; H1 = (H1 ^ TF_Z[k]) >>> 0; H2 = (H2 ^ TF_Z[k + 1]) >>> 0; } }
+  function hash(side) { let h1 = side === 2 ? 0x5bd1e995 : 0, h2 = side === 2 ? 0x1b873593 : 0; for (let i = 0; i < N; i++) { const p = b[i]; if (p) { h1 ^= TF_Z[(p * 121 + i) * 2]; h2 ^= TF_Z[(p * 121 + i) * 2 + 1]; } } return [h1 >>> 0, h2 >>> 0]; }
+  function escOne(k) {                               // escape squares the king reaches in one move
+    let e = 0; if (k < 0) return 0; const rs = G.ray[k];
+    for (let d = 0; d < 4; d++) for (const t of rs[d]) { if (b[t]) break; if (G.esc[t]) { e++; break; } }
+    return e;
+  }
+  function kingInfo(k) {                             // king mobility, distinct escape squares within two moves, forks (a square with two ways out), attackers next to him
+    let mob = 0, e2 = 0, adj = 0, fork = 0; const seen = {};
+    for (let d = 0; d < 4; d++) { const x = G.nb[k][d]; if (x >= 0 && b[x] === 1) adj++; }
+    const rs = G.ray[k];
+    for (let d = 0; d < 4; d++) for (const t of rs[d]) {
+      if (b[t]) break; mob++;
+      const r2 = G.ray[t]; let ways = 0, close = false;
+      for (let d2 = 0; d2 < 4; d2++) { if ((d2 >> 1) === (d >> 1)) continue; let step = 0; for (const u of r2[d2]) { step++; if (b[u] && u !== k) break; if (G.esc[u]) { ways++; if (step === 1) close = true; if (!seen[u]) { seen[u] = 1; e2++; } break; } } }
+      if (ways >= 2 || close) fork++;
+    }
+    return { mob, e2, adj, fork };
+  }
+  const guards = [];                                 // the three squares that close each corner
+  for (const c of G.corners) { const r = (c / n) | 0, col = c % n, dr = r ? -1 : 1, dc = col ? -1 : 1; guards.push((r + 2 * dr) * n + col, (r + dr) * n + col + dc, r * n + col + 2 * dc); }
+  function evalDef(toMove) {                         // score for the defenders
+    let a = 0, d = 0, e = 0, near = 0; const k = kingSq; if (k < 0) return -TF_WIN;
+    const kr = (k / n) | 0, kc = k % n;
+    for (let i = 0; i < N; i++) { const p = b[i]; if (p === 1) { a++; near += Math.abs(((i / n) | 0) - kr) + Math.abs(i % n - kc); } else if (p === 2) d++; }
+    e += d * 150 - a * 100 + (a ? Math.round(near * 3 / a * Math.min(a, 8)) : 0);   // attackers want to close in round the king
+    const e1 = escOne(k), ki = kingInfo(k);
+    let nextTo = false; for (let d = 0; d < 4; d++) { const x = G.nb[k][d]; if (x >= 0 && G.esc[x] && !b[x]) nextTo = true; }
+    if (toMove === 1 && (e1 >= 2 || nextTo)) e += 6000; else if (e1 === 1) e += 250;
+    if (ki.fork) e += toMove === 2 ? 2500 : 200 * ki.fork;
+    e += ki.e2 * (V.escape === 'corner' ? 140 : 70) + ki.mob * 4 - ki.adj * (V.king === 'two' ? 70 : 45);
+    if (V.escape === 'edge') { const r = (k / n) | 0, c = k % n; e -= 18 * Math.min(r, c, n - 1 - r, n - 1 - c); }
+    else { let cd = 99; for (const c of G.corners) cd = Math.min(cd, Math.abs(((c / n) | 0) - kr) + Math.abs(c % n - kc)); e -= 12 * cd; for (const g of guards) if (b[g] === 1) e -= (a > 12 ? 60 : 35); }
+    return e;
+  }
+  function order(ms, side, ply, best) {
+    const k = kingSq, kr = k >= 0 ? (k / n) | 0 : -9, kc = k >= 0 ? k % n : -9, ki = killers[ply] || 0, sc = new Array(ms.length);
+    for (let i = 0; i < ms.length; i++) {
+      const m = ms[i], t = m & 255, tr = (t / n) | 0, tc = t % n; let s = hist[m & 0xffff];
+      if (m === best) s += 1e7; else if (m === ki) s += 1e6;
+      if (side === 2 && (m >> 8) === k) s += 5000 + (G.esc[t] ? 1e8 : 0);
+      if (side === 1 && Math.abs(tr - kr) + Math.abs(tc - kc) <= 1) s += 4000;
+      for (let d = 0; d < 4; d++) { const x = G.nb[t][d]; if (x >= 0 && b[x] && tfSide(b[x]) !== side) { const y = G.nb[x][d]; if (y >= 0 && b[y] && tfSide(b[y]) === side && y !== (m >> 8)) s += 3000; } }
+      sc[i] = s;
+    }
+    const idx = ms.map((_, i) => i).sort((x, y) => sc[y] - sc[x]); return idx.map(i => ms[i]);
+  }
+  function search(depth, alpha, beta, side, ply) {
+    if ((++nodes & 1023) === 0 && Date.now() > deadline) abort = true;
+    if (abort) return 0;
+    if (kingSq < 0) return side === 1 ? TF_WIN - ply : -(TF_WIN - ply);
+    if (side === 2 && escOne(kingSq) > 0) return TF_WIN - ply - 1;           // the king walks out next move
+    if (repH.size) { const r = repH.get(H1); if (r && r.h2 === H2 && r.c >= 2) return side === 2 ? -repVal : repVal; }   // the third time this position appears
+    if (depth <= 0) { const e = evalDef(side); return side === 2 ? e : -e; }
+    const h1 = H1, h2 = H2, te = TT.get(h1); let ttBest = 0;
+    if (te && te.h2 === h2) { ttBest = te.best; if (te.d >= depth && ply > 0) { if (te.f === 0) return te.v; if (te.f === 1 && te.v >= beta) return te.v; if (te.f === 2 && te.v <= alpha) return te.v; } }
+    const ms = order(tfGen(G, b, side, []), side, ply, ttBest);
+    if (!ms.length) return -(TF_WIN - ply);
+    let best = -TF_INF, bm = 0; const a0 = alpha;
+    for (const m of ms) {
+      const caps = [], f = m >> 8, t = m & 255, p = b[f], wasK = p === 3; tfMake(G, b, m, caps); zx(p, f, t, caps); if (wasK) kingSq = t;
+      let v, kc = false; for (let i = 0; i < caps.length; i += 2) if (caps[i + 1] === 3) kc = true;
+      if (kc) { kingSq = -1; v = TF_WIN - ply; }
+      else if (wasK && G.esc[t]) v = TF_WIN - ply;
+      else v = -search(depth - 1, -beta, -alpha, 3 - side, ply + 1);
+      zx(p, f, t, caps); tfUnmake(b, m, caps); if (wasK) kingSq = f; if (kc) kingSq = kingFrom(caps);
+      if (abort) return 0;
+      if (v > best) { best = v; bm = m; if (v > alpha) alpha = v; if (alpha >= beta) { if (!caps.length) { killers[ply] = m; hist[m & 0xffff] += depth * depth; } break; } }
+    }
+    TT.set(h1, { h2, d: depth, v: best, f: best <= a0 ? 2 : best >= beta ? 1 : 0, best: bm });
+    if (TT.size > 300000) TT.clear();
+    return best;
+  }
+  /* positions already seen in this game (for the repetition rule) */
+  const repH = new Map(), repVal = V.repLoss ? TF_WIN / 2 : 0;            // Copenhagen: the defenders lose by repetition; elsewhere it is a draw
+  if (reps) for (const key in reps) { const side = +key[0], digits = key.slice(2); if (digits.length !== N) continue; for (let i = 0; i < N; i++) b[i] = +digits[i]; const [a1, a2] = hash(side); repH.set(a1, { h2: a2, c: reps[key] }); }
+  b.set(state.b); [H1, H2] = hash(root);
+  /* root: full rules (fort, encirclement, repetition) for the moves we can actually play */
+  const S0 = { v: state.v, b: state.b, turn: root, half: state.half, ply: state.ply, res: null };
+  let moves = tfGen(G, b, root, []); if (!moves.length) return null;
+  const pre = new Map();
+  for (const m of moves) {
+    const ns = tfApply(S0, m); let fixed = null;
+    if (ns.res && ns.res.winner === root) fixed = TF_WIN;
+    else if (ns.res && ns.res.winner === 3 - root) fixed = -TF_WIN;
+    else if (reps) { const c = reps[tfKey(ns)] || 0; if (c >= 2) { const r = tfRepeat(ns); fixed = r.winner === root ? TF_WIN / 2 : r.winner === 0 ? 0 : -TF_WIN / 2; } else if (c === 1) pre.set(m, -15); }
+    if (fixed !== null) pre.set(m, { fixed });
+  }
+  for (const [m, x] of pre) if (x.fixed === TF_WIN) return m;
+  const noise = level === 'easy' ? 160 : level === 'normal' ? 18 : 4;
+  const maxD = level === 'easy' ? 1 : level === 'normal' ? 3 : 12;
+  let bestM = moves[0], scores = new Map();
+  for (let depth = 1; depth <= maxD; depth++) {
+    const ms = order(moves, root, 0, bestM); let alpha = -TF_INF, bm = ms[0]; const sc = new Map();
+    for (const m of ms) {
+      const p = pre.get(m); let v;
+      if (p && p.fixed !== undefined) v = p.fixed;
+      else {
+        const caps = [], f = m >> 8, t = m & 255, p0 = b[f], wasK = p0 === 3; tfMake(G, b, m, caps); zx(p0, f, t, caps); if (wasK) kingSq = t;
+        let kc = false; for (let i = 0; i < caps.length; i += 2) if (caps[i + 1] === 3) kc = true;
+        if (kc) { kingSq = -1; v = TF_WIN; } else v = -search(depth - 1, -TF_INF, -alpha + 400, 3 - root, 1);
+        zx(p0, f, t, caps); tfUnmake(b, m, caps); if (wasK) kingSq = f; if (kc) kingSq = kingFrom(caps);
+        if (typeof p === 'number') v += p;
+      }
+      if (abort) break;
+      v += (rnd() - .5) * noise; sc.set(m, v);
+      if (v > alpha) { alpha = v; bm = m; }
+    }
+    if (abort && depth > 1) break;
+    bestM = bm; scores = sc; moves = ms; if (opts.info) { opts.info.depth = depth; opts.info.nodes = nodes; opts.info.score = alpha; }
+    if (alpha > TF_WIN - 100 || Date.now() > deadline) break;
+  }
+  return bestM;
+}
+
+if (typeof module !== 'undefined') module.exports = { TF_VARIANTS, TF_IDS, tfGeo, tfNew, tfFromRows, tfKey, tfSq, tfSqOf, tfCount, tfGen, tfMake, tfUnmake, tfLegal, tfApply, tfRepeat, tfName, tfPerft, tfFort, tfEncircled, tfSetQuiet, tfBest };
+
+/* Tafl. tafl.js (above) has the rules and the computer, checked on their own; this part is the board, the input and the game flow. */
+(() => {
+const { $, store, ui, sfx, settings } = KIT;
+const S0 = store('kevinhyhau.tafl.v1', { dark: true, sound: true, opp: 'cpu', v: 'copenhagen', colour: 'defenders', level: 'normal', board: 'birch', coords: true, dots: true, warn: true, rec: {} }), st = S0.st;
+if (!TF_VARIANTS[st.v]) st.v = 'copenhagen'; if (!st.rec || typeof st.rec !== 'object' || Array.isArray(st.rec)) st.rec = {};
+ui.theme($('themeBtn'), st, S0.save);
+const A = sfx(() => st.sound), O = ui.overlays(['ovEnd']);
+settings([
+  { id: 'board', label: 'Board', type: 'select', options: [['birch', 'Birch wood'], ['oak', 'Dark oak'], ['slate', 'Slate'], ['linen', 'Linen cloth']], def: 'birch' },
+  { id: 'warn', label: 'Warn about open lines to escape', type: 'check', def: true },
+  { id: 'dots', label: 'Show where a piece can go', type: 'check', def: true },
+  { id: 'coords', label: 'Show coordinates', type: 'check', def: true },
+  { id: 'sound', label: 'Sound', type: 'check', def: true }
+], st, $('panel'), () => { S0.save(); });
+
+const W = 640, M = 26, cv = $('cv'), C = KIT.canvas(cv, W, W, 2), ctx = C.ctx;
+const THEMES = {
+  birch: { f: '#3b2a1a', a: '#e9d3a6', b: '#dcc08c', line: 'rgba(80,50,20,.55)', mark: '#8a3b1c', c: '#ecdcc0', grain: 'rgba(120,80,40,.10)' },
+  oak: { f: '#1d140c', a: '#8a6440', b: '#7a5534', line: 'rgba(20,10,0,.6)', mark: '#e0b050', c: '#d8c2a0', grain: 'rgba(0,0,0,.12)' },
+  slate: { f: '#1b2026', a: '#5d6873', b: '#535d68', line: 'rgba(0,0,0,.45)', mark: '#d9b45a', c: '#cfd8df', grain: 'rgba(255,255,255,.05)' },
+  linen: { f: '#4a1e1a', a: '#efe3cc', b: '#e6d6b8', line: 'rgba(120,40,30,.55)', mark: '#a3261c', c: '#f2e6d2', grain: 'rgba(160,60,40,.08)' }
+};
+const WHY = { escape: 'The king escaped.', fort: 'Exit fort: the king is on the edge, can move, and his guard cannot be broken.', king: 'The king was captured.', encircle: 'Encircled: the king and all his guards are shut inside the attackers’ ring.', nomoves: 'The other side had no move left.', quiet: '200 moves with no capture: a draw.', repetition: 'The same position came up three times: under Copenhagen rules that is a loss for the defenders.', 'repetition-draw': 'The same position came up three times: a draw.', long: '1,000 moves played: a draw.' };
+const SIDE = { 1: 'Attackers', 2: 'Defenders' };
+const sh = { net: null, busy: false, moves: [], human: 0, token: 0 };
+const onl = () => !!sh.net || (typeof Online !== 'undefined' && Online.active());   // online, or setting an online game up
+let TS = 1, S, G, n, SQ, hist = [], log = [], reps = {}, sel = -1, L = [], last = null, hintMv = null, hintT = 0, anim = null, fades = [], over = false, thinking = false, token = 0, me = 2, flip = false, drag = null, res = null;
+const bot = () => st.opp === 'cpu' && !sh.net;            // playing the computer
+const cpu = () => st.opp === 'cpu' || !!sh.net;           // "you against one opponent": the computer, or a friend online
+const human = () => !over && !sh.busy && (!cpu() || S.turn === me);
+const who = s => cpu() ? (s === me ? 'You' : (sh.net ? 'Your friend' : 'The computer')) : SIDE[s];
+
+/* ---------- flow ---------- */
+function newGame() {
+  token++; O.hide('ovEnd'); S = tfNew(st.v); G = tfGeo(S.v); n = G.n; SQ = (W - 2 * M) / n;
+  hist = []; log = []; reps = {}; reps[tfKey(S)] = 1; sel = -1; L = tfLegal(S); last = null; hintMv = null; anim = null; fades = []; over = false; thinking = false; res = null;
+  me = sh.net ? (sh.human === 0 ? 1 : 2) : st.colour === 'random' ? (Math.random() < .5 ? 1 : 2) : st.colour === 'attackers' ? 1 : 2;
+  bars(); hud(); rec(); moveList(); setMsg(turnMsg()); kick();
+}
+function openLines() {                                      // escape squares the king can reach right now in one move
+  const out = []; const k = tfCount(S.b).k; if (k < 0) return out;
+  for (let d = 0; d < 4; d++) for (const t of G.ray[k][d]) { if (S.b[t]) break; if (G.esc[t]) { out.push(t); break; } }
+  return out;
+}
+function turnMsg() {
+  const side = S.turn; let t = cpu() ? (side === me ? 'Your move (' + SIDE[me].toLowerCase() + ').' : (sh.net ? 'Your friend is thinking…' : 'The computer is thinking…')) : SIDE[side] + ' to move.';
+  if (st.warn && !over) { const o = openLines(); if (o.length) t = (side === 1 ? (o.length > 1 ? '⚠️ The king has ' + o.length + ' open lines to escape! ' : '⚠️ The king has an open line to escape: block it! ') : '👑 The king can escape now! ') + t; }
+  return t;
+}
+function kick() {
+  if (over) return; hud();
+  if (bot() && S.turn !== me) {
+    thinking = true; const t = token;
+    setTimeout(() => { if (t !== token) return; const m = tfBest(S, st.level, { reps, ms: (st.level === 'hard' ? 1500 : st.level === 'normal' ? 700 : 200) * Math.min(1, TS * 4) }); thinking = false; if (t === token && m != null) doMove(m, true); }, 350 * TS);
+  }
+}
+function doMove(m, byCpu) {
+  hist.push({ S, log: log.length, last, reps: Object.assign({}, reps) });
+  const f = m >> 8, t = m & 255, piece = S.b[f], before = S; S = tfApply(S, m); const name = tfName(before, m, S);
+  log.push(name); anim = { from: f, to: t, t0: performance.now(), dur: 220 * TS, p: piece }; last = { f, t };
+  fades = S.caps.map(x => ({ sq: x, p: before.b[x], t0: performance.now() + 200 * TS }));
+  const k = tfKey(S); reps[k] = (reps[k] || 0) + 1; sel = -1; hintMv = null;
+  res = S.res; if (!res && reps[k] >= 3) { res = tfRepeat(S); S.res = res; }
+  L = tfLegal(S);
+  if (S.caps.length) { A.beep(170, .1, 'triangle', .16); A.noise(.08, .08); } else A.beep(piece === 3 ? 420 : 300, .05, 'sine', .1);
+  hud(); moveList();
+  if (res) { over = true; return endGame(); }
+  setMsg((S.caps.length ? (S.caps.length > 1 ? S.caps.length + ' pieces captured! ' : 'Captured! ') : '') + turnMsg());
+  if (st.warn && openLines().length && S.turn === 1) A.beep(700, .12, 'square', .06);
+  kick();
+}
+function endGame() {
+  if (sh.net) { sh.net.finish(); return; }                           // online: the server decides the end
+  const w = res.winner, you = cpu() ? (w === 0 ? 0 : (w === me ? 1 : -1)) : null; let h;
+  if (w === 0) h = 'Draw'; else if (cpu()) h = you > 0 ? 'You win! 🎉' : 'The computer wins'; else h = SIDE[w] + ' win';
+  const p = WHY[res.why] || '';
+  if (cpu()) { const r = st.rec[st.v] || (st.rec[st.v] = [0, 0, 0]); r[you > 0 ? 0 : you < 0 ? 1 : 2]++; }
+  $('endH').textContent = h; $('endP').textContent = p + ' ' + Math.ceil(log.length / 2) + ' moves played.'; setMsg(h + '. ' + p); rec(); S0.save();
+  setTimeout(() => { if (over) O.show('ovEnd'); }, 650 * TS);
+  if (you < 0) A.slide(400, 90, .5, 'sawtooth', .1); else { A.beep(660, .12, 'triangle', .1); A.beep(880, .15, 'triangle', .1, .12); A.beep(1100, .2, 'triangle', .1, .26); }
+}
+function undo() {
+  if (sh.net || !hist.length) return; token++; thinking = false; over = false; O.hide('ovEnd'); res = null;
+  let h = hist.pop(); S = h.S;
+  while (cpu() && S.turn !== me && hist.length) { h = hist.pop(); S = h.S; }
+  if (cpu() && S.turn !== me) { newGame(); return; }                  // undid the computer's first move as well: start again
+  log.length = h.log; last = h.last; reps = h.reps; sel = -1; L = tfLegal(S); hintMv = null; anim = null; fades = []; hud(); moveList(); setMsg(turnMsg()); kick();
+}
+function showHint() { if (sh.net || !human()) return; setMsg('Thinking of a hint…'); setTimeout(() => { const m = tfBest(S, 'hard', { reps, ms: 900 }); if (m != null) { hintMv = { f: m >> 8, t: m & 255 }; hintT = performance.now() + 4000; setMsg('Hint: the blue squares show a good move.'); } }, 30); }
+const setMsg = t => { KIT.setText($('msg'), t); };
+function hud() {
+  const c = tfCount(S.b);
+  $('s1').textContent = over ? '–' : (cpu() ? (S.turn === me ? 'You' : sh.net ? 'Friend' : 'Computer') : (S.turn === 1 ? '⚔️ Att' : '🛡️ Def'));
+  $('s2').textContent = Math.floor(log.length / 2) + 1; $('s3').textContent = c.a + '–' + c.d; $('s4').textContent = S.half + '/200';
+}
+function rec() {
+  if (sh.net) { KIT.setText($('recLine'), sh.net.line()); return; } $('recLine')._t = null;
+  const r = st.rec[st.v] || [0, 0, 0]; $('recLine').textContent = cpu() ? TF_VARIANTS[st.v].name + ' against the computer: ' + r[0] + ' wins, ' + r[1] + ' losses' + (r[2] ? ', ' + r[2] + ' draws' : '') : 'Pass and play: attackers move first';
+}
+function moveList() {
+  let h = ''; for (let i = 0; i < log.length; i += 2) h += '<b>' + (i / 2 + 1) + '.</b> ' + log[i] + (log[i + 1] ? ' <i>' + log[i + 1] + '</i>' : '') + '  ';
+  const el = $('moves'); el.innerHTML = h; el.scrollTop = el.scrollHeight;
+}
+function bars() {
+  const mk = (id, arr, cur, act) => { $(id).innerHTML = arr.map(([k, t]) => '<button class="btn sm' + (String(cur) === String(k) ? ' on' : '') + '" data-act="' + act + '" data-k="' + k + '" type="button">' + t + '</button>').join(''); };
+  mk('oppBar', [['cpu', '🤖 Computer'], ['two', '👥 Pass and play'], ['net', '🌐 2 players, online']], onl() ? 'net' : st.opp, 'opp');
+  mk('vBar', TF_IDS.map(id => [id, TF_VARIANTS[id].name.replace(' Hnefatafl', '') + '<small>' + TF_VARIANTS[id].size + '</small>']), st.v, 'v');
+  mk('lvBar', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], st.level, 'lv');
+  mk('colBar', [['attackers', '⚔️ Attackers'], ['defenders', '🛡️ Defenders (king)'], ['random', 'Random']], st.colour, 'col');
+  $('colRow').style.display = bot() && !onl() ? '' : 'none'; $('lvBar').parentNode.style.display = bot() && !onl() ? '' : 'none';
+  $('vBar').parentNode.style.opacity = sh.net ? '.55' : '';
+}
+ui.actions(document.body, {
+  hint: showHint, undo, restart: () => (sh.net ? sh.net.again() : newGame()), closeov: () => O.hide('ovEnd'), flip: () => { flip = !flip; },
+  opp: b => { const k = b.dataset.k; if (k === 'net') { if (!sh.net) { Online.open(); bars(); } return; } if (onl()) Online.leave(); st.opp = k; S0.save(); newGame(); },
+  v: b => { const k = b.dataset.k; if (sh.net) { ui.toast('Online, the host picked the game. Leave online play to change it.', 2600); return; } st.v = k; S0.save(); newGame(); if (typeof Online !== 'undefined') Online.refresh(); },
+  lv: b => { st.level = b.dataset.k; S0.save(); bars(); },
+  col: b => { if (onl()) return; st.colour = b.dataset.k; S0.save(); newGame(); }
+});
+
+/* ---------- 2 players, online (the shared ../online.js talks to this "sh"; the server keeps the moves and checks them) ---------- */
+function pmH(m) {                                                    // a move chosen on this screen: online it is played when the server sends it back
+  if (!sh.net) return doMove(m);
+  const i = L.indexOf(m); if (i < 0 || sh.busy || over || S.turn !== me) return; sel = -1; sh.net.send(i);
+}
+Object.assign(sh, {
+  cfg: { title: 'Tafl', optionDefs: [{ id: 'v', label: 'Game', options: TF_IDS.map(id => [id, TF_VARIANTS[id].name + ' ' + TF_VARIANTS[id].size]) }],
+    status: () => (S.turn === me ? 'Your move (' + SIDE[me].toLowerCase() + ')' : 'Your friend’s move') + (st.warn && openLines().length ? (S.turn === 1 ? ' ⚠️ The king has an open line to escape.' : ' 👑 The king can escape now!') : ''),
+    winText: () => (res && WHY[res.why]) || '', drawText: '', endDelay: 700 },
+  S: { save: () => S0.save() }, A, O, newGame, renderSetup: bars, after: () => hud(),
+  reset(side, list) {                                                // (re)build the game from the server's move list
+    sh.human = side; sh.busy = false; sh.token++; sh.moves = []; newGame();
+    for (const i of list) { const m = tfLegal(S)[i]; if (m === undefined) break; const before = S; S = tfApply(S, m); log.push(tfName(before, m, S)); last = { f: m >> 8, t: m & 255 }; const k = tfKey(S); reps[k] = (reps[k] || 0) + 1; if (!S.res && reps[k] >= 3) S.res = tfRepeat(S); sh.moves.push(i); }
+    L = tfLegal(S); res = S.res; if (res) over = true; hud(); moveList(); setMsg(turnMsg()); sh.net.status();
+  },
+  doMove(i) { const m = L[i]; if (m === undefined) return; sh.moves.push(i); doMove(m); }
+});
+Object.defineProperties(sh, {
+  st: { value: { get mode() { return 'two'; }, set mode(v) { }, get opts() { return { v: st.v }; }, set opts(o) { if (o && TF_VARIANTS[o.v]) st.v = o.v; } } },
+  state: { value: { get turn() { return S.turn === 1 ? 0 : 1; }, get over() { return over; }, set over(v) { if (v) { over = true; sel = -1; } }, winner: null } }
+});
+
+/* ---------- input ---------- */
+const sqXY = s => { const c = s % n, r = (s / n) | 0; return flip ? [M + (n - 1 - c) * SQ, M + (n - 1 - r) * SQ] : [M + c * SQ, M + r * SQ]; };
+const sqAt = p => { const c = Math.floor((p.x - M) / SQ), r = Math.floor((p.y - M) / SQ); if (c < 0 || c >= n || r < 0 || r >= n) return -1; return flip ? (n - 1 - r) * n + (n - 1 - c) : r * n + c; };
+const mine = sq => S.b[sq] && tfSide(S.b[sq]) === S.turn;
+const INFO = [0, 'Attacker: moves like a rook. Sandwich defenders to capture them.', 'Defender: moves like a rook. Guard the king and sandwich attackers.', 'King: moves like a rook. Get him to ' + 'an escape square to win.'];
+function tryMove(f, t) {
+  const m = L.find(x => (x >> 8) === f && (x & 255) === t); if (m === undefined) { sel = -1; setMsg('That piece cannot go there. ' + turnMsg()); A.beep(160, .12, 'square', .1); return; } pmH(m);
+}
+cv.addEventListener('pointerdown', e => {
+  const p = C.pos(e), sq = sqAt(p); if (sq < 0 || !human() || (anim && performance.now() - anim.t0 < anim.dur)) return;
+  cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+  if (sel >= 0 && sel !== sq && L.some(m => (m >> 8) === sel && (m & 255) === sq)) { tryMove(sel, sq); return; }
+  if (mine(sq)) { sel = sq; drag = { sq, x: p.x, y: p.y, sx: p.x, sy: p.y, moved: false }; const tx = S.b[sq] === 3 ? 'King: moves like a rook. Get him to ' + (G.V.escape === 'corner' ? 'a corner' : 'any edge square') + ' to win.' : INFO[S.b[sq]]; setMsg(tx + (L.some(m => (m >> 8) === sq) ? '' : ' (No move now.)')); return; }
+  if (sel >= 0) { setMsg('That piece cannot go there. ' + turnMsg()); A.beep(160, .12, 'square', .1); } sel = -1;
+});
+cv.addEventListener('pointermove', e => { if (!drag) return; const p = C.pos(e); drag.x = p.x; drag.y = p.y; if (Math.hypot(p.x - drag.sx, p.y - drag.sy) > 10) drag.moved = true; });
+cv.addEventListener('pointerup', e => { if (!drag) return; const p = C.pos(e), sq = sqAt(p), d = drag; drag = null; if (d.moved && sq >= 0 && sq !== d.sq) tryMove(d.sq, sq); });
+cv.addEventListener('pointercancel', () => { drag = null; });
+
+/* ---------- drawing ---------- */
+let boardCache = null, boardKey = '';
+function paintBoard(T) {                                             // wood (or slate / cloth), carved lines, throne and corners: painted once per board size and style
+  return KIT.cache(W * 2, W * 2, g => {
+    g.scale(2, 2);
+    g.fillStyle = T.f; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, W, 14) : g.rect(0, 0, W, W); g.fill();
+    const x0 = M, w = n * SQ, rnd = KIT.rng.mulberry(n * 977 + st.board.length);
+    const gr = g.createLinearGradient(0, x0, 0, x0 + w); gr.addColorStop(0, T.a); gr.addColorStop(1, T.b); g.fillStyle = gr; g.fillRect(x0, x0, w, w);
+    g.save(); g.beginPath(); g.rect(x0, x0, w, w); g.clip();                      // grain
+    for (let i = 0; i < 70; i++) { const y = x0 + rnd() * w; g.strokeStyle = T.grain; g.lineWidth = .6 + rnd() * 1.8; g.beginPath(); g.moveTo(x0, y); for (let x = x0; x <= x0 + w; x += 40) g.lineTo(x, y + Math.sin(x / 60 + i) * 3 * rnd()); g.stroke(); }
+    g.restore();
+    g.strokeStyle = T.line; g.lineWidth = 1.4;                                     // carved grid
+    for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(x0 + i * SQ, x0); g.lineTo(x0 + i * SQ, x0 + w); g.stroke(); g.beginPath(); g.moveTo(x0, x0 + i * SQ); g.lineTo(x0 + w, x0 + i * SQ); g.stroke(); }
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.strokeRect(x0 - 1.5, x0 - 1.5, w + 3, w + 3);
+    const special = [G.throne].concat(G.corners);
+    for (const s of special) {                                                     // a knot: square with crossed lines, like old boards
+      const c = s % n, r = (s / n) | 0, x = x0 + c * SQ, y = x0 + r * SQ, p = SQ * .16;
+      g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(x + 1, y + 1, SQ - 2, SQ - 2);
+      g.strokeStyle = T.mark; g.lineWidth = 2.2; g.strokeRect(x + p, y + p, SQ - 2 * p, SQ - 2 * p);
+      g.beginPath(); g.moveTo(x + p, y + p); g.lineTo(x + SQ - p, y + SQ - p); g.moveTo(x + SQ - p, y + p); g.lineTo(x + p, y + SQ - p); g.stroke();
+      if (s === G.throne) { g.beginPath(); g.arc(x + SQ / 2, y + SQ / 2, SQ * .2, 0, 7); g.stroke(); }
+    }
+    if (G.V.escape === 'edge') { g.strokeStyle = T.mark; g.globalAlpha = .55; g.lineWidth = 4; g.strokeRect(x0 + 2, x0 + 2, w - 4, w - 4); g.globalAlpha = 1; }
+    // starting squares of the attackers, lightly marked (as on many old boards)
+    const rows = G.V.rows; g.fillStyle = 'rgba(0,0,0,.07)';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (rows[r][c] === 'A') g.fillRect(x0 + c * SQ + 2, x0 + r * SQ + 2, SQ - 4, SQ - 4);
+  });
+}
+function piece(g, x, y, p, a) {
+  const R = SQ * (p === 3 ? .43 : .37); g.save(); g.globalAlpha = a == null ? 1 : a;
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(x + 2, y + R * .28, R * .98, R * .8, 0, 0, 7); g.fill();     // shadow
+  const dark = p === 1, gr = g.createRadialGradient(x - R * .35, y - R * .45, R * .1, x, y, R * 1.05);
+  if (dark) { gr.addColorStop(0, '#6d5a48'); gr.addColorStop(.55, '#2e231b'); gr.addColorStop(1, '#120c08'); }
+  else if (p === 2) { gr.addColorStop(0, '#fffaf0'); gr.addColorStop(.6, '#e8dcc0'); gr.addColorStop(1, '#b8a47c'); }
+  else { gr.addColorStop(0, '#fff3c4'); gr.addColorStop(.55, '#f0c75a'); gr.addColorStop(1, '#a87412'); }
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();
+  g.lineWidth = 1.6; g.strokeStyle = dark ? 'rgba(255,230,190,.35)' : 'rgba(60,40,10,.55)'; g.stroke();
+  g.lineWidth = 1.2; g.strokeStyle = dark ? 'rgba(255,220,170,.18)' : 'rgba(80,50,10,.28)'; g.beginPath(); g.arc(x, y, R * .66, 0, 7); g.stroke();   // carved ring
+  if (p === 3) {                                                     // crown
+    const s = R * .62; g.fillStyle = '#7a1f12'; g.strokeStyle = '#3d0e07'; g.lineWidth = 1.4; g.beginPath();
+    g.moveTo(x - s, y + s * .55); g.lineTo(x - s, y - s * .35); g.lineTo(x - s * .5, y + s * .05); g.lineTo(x, y - s * .7); g.lineTo(x + s * .5, y + s * .05); g.lineTo(x + s, y - s * .35); g.lineTo(x + s, y + s * .55); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#ffe9a0'; for (const dx of [-1, 0, 1]) { g.beginPath(); g.arc(x + dx * s * (dx ? 1 : 0), y - (dx ? s * .35 : s * .7), s * .12, 0, 7); g.fill(); }
+  } else if (p === 2) { g.strokeStyle = 'rgba(90,60,20,.45)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y - R * .3); g.lineTo(x, y + R * .3); g.moveTo(x - R * .3, y); g.lineTo(x + R * .3, y); g.stroke(); }   // a small cross knot
+  else { g.fillStyle = 'rgba(255,220,170,.22)'; g.beginPath(); g.arc(x, y, R * .16, 0, 7); g.fill(); }
+  g.fillStyle = 'rgba(255,255,255,' + (dark ? .18 : .55) + ')'; g.beginPath(); g.ellipse(x - R * .32, y - R * .42, R * .3, R * .16, -.6, 0, 7); g.fill();   // shine
+  g.restore();
+}
+function draw() {
+  const g = ctx; g.setTransform(cv.width / W, 0, 0, cv.height / W, 0, 0); if (!S) return;
+  const T = THEMES[st.board] || THEMES.birch, t = performance.now(), key = st.board + n;
+  if (boardKey !== key) { boardCache = paintBoard(T); boardKey = key; }
+  g.clearRect(0, 0, W, W); g.drawImage(boardCache, 0, 0, W, W);
+  if (st.coords) { g.fillStyle = T.c; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < n; i++) { const f = flip ? n - 1 - i : i; g.fillText('abcdefghijk'[f], M + i * SQ + SQ / 2, W - M / 2 + 1); g.fillText(String(n - f), M / 2, M + i * SQ + SQ / 2); } }
+  const tint = (s, col) => { const [x, y] = sqXY(s); g.fillStyle = col; g.fillRect(x + 1, y + 1, SQ - 2, SQ - 2); };
+  if (last) { tint(last.f, 'rgba(255,215,60,.28)'); tint(last.t, 'rgba(255,215,60,.42)'); }
+  if (hintMv && hintT > t) { tint(hintMv.f, 'rgba(60,150,255,.5)'); tint(hintMv.t, 'rgba(60,150,255,.5)'); }
+  if (st.warn && !over) {                                            // open lines from the king to an escape square
+    const k = tfCount(S.b).k;
+    if (k >= 0) for (let d = 0; d < 4; d++) { const ray = G.ray[k][d]; let end = -1; for (const q of ray) { if (S.b[q]) break; if (G.esc[q]) { end = q; break; } } if (end < 0) continue;
+      const [x1, y1] = sqXY(k), [x2, y2] = sqXY(end); g.strokeStyle = 'rgba(255,120,20,' + (.55 + .25 * Math.sin(t / 180)) + ')'; g.lineWidth = 5; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(x1 + SQ / 2, y1 + SQ / 2); g.lineTo(x2 + SQ / 2, y2 + SQ / 2); g.stroke(); g.setLineDash([]); tint(end, 'rgba(255,140,20,.35)'); }
+  }
+  if (sel >= 0) tint(sel, 'rgba(80,200,120,.5)');
+  const dragging = drag && drag.moved;
+  for (let s = 0; s < G.N; s++) {
+    const v = S.b[s]; if (!v) continue; if (anim && anim.to === s && t - anim.t0 < anim.dur) continue; if (dragging && drag.sq === s) continue;
+    const [x, y] = sqXY(s); piece(g, x + SQ / 2, y + SQ / 2, v);
+  }
+  for (const fd of fades) { const k = (t - fd.t0) / (450 * TS); if (k > 1) continue; const [x, y] = sqXY(fd.sq); if (k < 0) { piece(g, x + SQ / 2, y + SQ / 2, fd.p); continue; } piece(g, x + SQ / 2, y + SQ / 2 - k * 10, fd.p, 1 - k); g.strokeStyle = 'rgba(230,40,30,' + (1 - k) + ')'; g.lineWidth = 4; g.beginPath(); g.arc(x + SQ / 2, y + SQ / 2, SQ * (.3 + k * .3), 0, 7); g.stroke(); }
+  if (anim) { const k = (t - anim.t0) / anim.dur; if (k < 1) { const [x0, y0] = sqXY(anim.from), [x1, y1] = sqXY(anim.to), e = 1 - (1 - k) * (1 - k); piece(g, x0 + (x1 - x0) * e + SQ / 2, y0 + (y1 - y0) * e + SQ / 2, anim.p); } else anim = null; }
+  if (sel >= 0 && st.dots && human()) for (const m of L) {
+    if ((m >> 8) !== sel) continue; const [x, y] = sqXY(m & 255);
+    g.fillStyle = G.esc[m & 255] && S.b[sel] === 3 ? 'rgba(255,200,40,.9)' : 'rgba(20,20,20,.35)'; g.beginPath(); g.arc(x + SQ / 2, y + SQ / 2, SQ * (G.esc[m & 255] && S.b[sel] === 3 ? .2 : .13), 0, 7); g.fill();
+  }
+  if (dragging) piece(g, drag.x, drag.y - 8, S.b[drag.sq]);
+  if (thinking) { g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(M, W - 5, (W - 2 * M) * ((t / 1200) % 1), 3); }
+}
+KIT.loop(() => { }, draw).start();
+KIT.pwa && KIT.pwa.register && KIT.pwa.register(); KIT.pwa && KIT.pwa.hint && KIT.pwa.hint($('iosHint')); KIT.pwa && KIT.pwa.installButton && KIT.pwa.installButton($('installBtn'));
+newGame();
+if (typeof Online !== 'undefined') Online.install(sh);
+KIT.hook({
+  demo: {                                                             // 🎬 Watch a demo (../demo.js): the computer plays both sides
+    store: S0, board: '#cv',
+    begin() { st.opp = 'cpu'; st.level = 'normal'; st.v = 'tablut'; newGame(); me = 3; flip = false; if (!thinking) kick(); },      // me = 3: neither side is the player; the 9×9 game keeps the demo short
+    end() { newGame(); }, get over() { return over; }, get count() { return log.length; }, get playing() { return log.length > 0 && !over && !sh.net; },
+    last() { const nme = log[log.length - 1]; if (!nme) return ''; const c = S.caps.length;
+      return 'The ' + SIDE[3 - S.turn].toLowerCase() + ' move ' + nme + (c ? ' and capture ' + c + ' piece' + (c > 1 ? 's' : '') + '!' : '.') + (st.warn && !over && openLines().length ? ' The king has an open line to escape!' : ''); },
+    result() { return res ? (res.winner ? 'The ' + SIDE[res.winner].toLowerCase() + ' win! ' : 'A draw. ') + $('endP').textContent : ''; }
+  },
+  sh, pick: i => { const m = L[i]; if (m !== undefined) pmH(m); return m !== undefined; }, get nL() { return L.length; }, get L() { return L; },
+  get S() { return S; }, get over() { return over; }, get res() { return res; }, get log() { return log; }, get st() { return st; }, get thinking() { return thinking; }, get flip() { return flip; }, get me() { return me; },
+  ts: x => { TS = x; }, newGame, doMove, draw,
+  xy: name => { const [x, y] = sqXY(tfSqOf(n, name)), r = cv.getBoundingClientRect(); return [r.left + (x + SQ / 2) / W * r.width, r.top + (y + SQ / 2) / W * r.height]; },
+  icon: (size, mask) => {                                            // app icon, drawn with the same pieces
+    const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'), k = size / 512; g.scale(k, k);
+    const bg = g.createLinearGradient(0, 0, 0, 512); bg.addColorStop(0, '#e9d3a6'); bg.addColorStop(1, '#c9a66c'); g.fillStyle = bg; g.fillRect(0, 0, 512, 512);
+    const pad = mask ? 96 : 40, cell = (512 - 2 * pad) / 3; g.strokeStyle = 'rgba(80,50,20,.6)'; g.lineWidth = 6; for (let i = 0; i <= 3; i++) { g.beginPath(); g.moveTo(pad + i * cell, pad); g.lineTo(pad + i * cell, 512 - pad); g.stroke(); g.beginPath(); g.moveTo(pad, pad + i * cell); g.lineTo(512 - pad, pad + i * cell); g.stroke(); }
+    const keep = SQ; SQ = cell; piece(g, 256, 256, 3); piece(g, 256, pad + cell / 2, 1); piece(g, 256, 512 - pad - cell / 2, 1); piece(g, pad + cell / 2, 256, 2); piece(g, 512 - pad - cell / 2, 256, 2); SQ = keep;
+    return c.toDataURL('image/png');
+  }
+});
+})();
+</script>
+<script src="../demo.js"></script>
+<script src="../nav.js"></script>
+</body>
+</html>

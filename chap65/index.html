@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chapter 65 · Pirate Cannons</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b2a3d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pirates">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="../../style.css">
+<style>
+/* Fallback copy of the site variables, so the page still looks right without ../../style.css */
+:root{
+  --bg:#0d1117; --fg:#e6edf3; --accent:#f59e0b; --accent-light:#fbbf24; --border:#181C22;
+  --font:"Inter","Segoe UI",sans-serif;
+  --panel:rgba(255,255,255,.05); --panel2:rgba(255,255,255,.08);
+  --muted:#8b98a9; --line:rgba(255,255,255,.1); --shadow:0 4px 20px rgba(0,0,0,.2);
+}
+:root[data-theme="light"]{
+  --bg:#f6f8fa; --fg:#1f2328; --accent-light:#b45309; --border:#d8dee4;
+  --panel:rgba(0,0,0,.035); --panel2:rgba(0,0,0,.07); --muted:#59636e; --line:rgba(0,0,0,.13);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);line-height:1.6;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:2rem;transition:background .25s,color .25s}
+@media(max-width:600px){body{padding:1rem}}
+header{text-align:center;margin-bottom:1.5rem}
+header h1{font-size:2.4rem;color:var(--accent);margin-bottom:.25rem}
+header h2.ch{font-size:1.6rem;color:var(--accent);margin-bottom:.25rem}
+header p{color:var(--accent-light);font-weight:500}
+.tools{margin-top:.8rem}
+main{width:100%;max-width:var(--main-w,560px);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.2rem;box-shadow:var(--shadow);text-align:left}
+@media(max-width:600px){main{padding:.8rem}}
+footer{width:100%;max-width:1100px;margin-top:auto;padding:1.5rem 0 0;font-size:.9rem;color:var(--muted);border-top:1px solid var(--border);text-align:center}
+footer a{color:var(--accent-light)}
+.copyright{font-size:.8rem;opacity:.7;margin:.5rem 0}
+.credit{font-size:.82rem;opacity:.85;max-width:760px;margin:.6rem auto}
+.btn{appearance:none;display:inline-block;border:1px solid var(--line);background:var(--panel2);color:var(--fg);padding:.5rem 1rem;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn.primary{background:var(--accent);color:#000;border-color:transparent}
+.btn.sm{padding:.3rem .7rem;font-size:14px}
+.hint{margin-top:.8rem;font-size:.9rem;color:var(--muted);text-align:center}
+/* overlay card: put inside a position:relative game area */
+.ov{position:absolute;inset:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(238,228,218,.72);z-index:5;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
+:root[data-theme="dark"] .ov{background:rgba(13,17,23,.78)}
+.ov.show{opacity:1;pointer-events:auto}
+.ov h3{font-size:clamp(28px,8vw,46px);color:var(--accent);margin:0}
+.ov p{margin:0;color:var(--fg)}
+/* settings panel rows (KIT.settings) */
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:.25rem 0;font-size:14px}
+.set-row input[type=range]{width:55%}
+/* toast */
+.kit-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--line);color:var(--fg);padding:.5rem 1rem;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;backdrop-filter:blur(6px)}
+.kit-toast.show{opacity:1;transform:translateX(-50%)}
+/* the site's body fade-in leaves a transform behind (breaks fixed/fullscreen children): use opacity only */
+body{animation:kitFade .8s ease-in forwards}
+@keyframes kitFade{from{opacity:0}to{opacity:1}}
+
+/* installed-app mode (opened from the home screen): game first, site chrome out of the way */
+html.app{overscroll-behavior:none}
+html.app body{padding-top:calc(.6rem + env(safe-area-inset-top));padding-bottom:calc(.6rem + env(safe-area-inset-bottom));padding-left:calc(.8rem + env(safe-area-inset-left));padding-right:calc(.8rem + env(safe-area-inset-right))}
+html.app header{margin-bottom:.6rem}
+html.app header h1,html.app header p,html.app header br{display:none}
+html.app header h2.ch{font-size:1.1rem;margin:0}
+html.app footer p:not(.credit){display:none}
+html.app footer{border-top:0;padding-top:.5rem}
+html{-webkit-tap-highlight-color:transparent}
+button,.btn{touch-action:manipulation}
+
+:root{--main-w:980px}
+.aiNote{margin:0 0 .6rem;font-size:.8rem;color:var(--muted);text-align:center}
+.hud{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:.7rem}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:5px 12px;min-width:84px;text-align:center}
+.chip small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.chip b{font-size:1.05rem;font-variant-numeric:tabular-nums}
+.chip.you{border-color:#3b82f6}.chip.foe{border-color:#ef4444}
+.stage{position:relative;width:100%;max-width:960px;margin:0 auto}
+#cv{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#7ec8e8;border:1px solid var(--line);touch-action:none;cursor:crosshair;user-select:none}
+.msg{min-height:26px;margin-top:8px;text-align:center;font-weight:700;color:var(--accent-light)}
+.ammo{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0}
+.ammo button{background:var(--panel2);color:var(--fg);border:2px solid var(--line);border-radius:10px;padding:5px 9px;font:inherit;font-size:.88rem;cursor:pointer;min-width:84px}
+.ammo button.sel{border-color:var(--accent-light);background:var(--panel)}
+.ammo button:disabled{opacity:.35;cursor:default}
+.ammo b{display:block;font-size:.72rem;color:var(--muted);font-weight:600}
+.recline{text-align:center;font-size:13px;opacity:.85;margin:6px 0 0;min-height:0}
+.recline:empty{display:none}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+.setBox{margin-top:.8rem;padding:.6rem .8rem;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.setBox select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:.25rem .5rem;font:inherit}
+.how{margin-top:.8rem;font-size:.92rem}.how summary{cursor:pointer;font-weight:700;color:var(--accent-light)}
+.how ul{margin:.5rem 0 0;padding-left:1.2rem}.how li{margin:.3rem 0}
+.cards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:.6rem 0 .2rem}
+.card{width:190px;text-align:left;background:var(--panel2);color:var(--fg);border:2px solid var(--line);border-radius:12px;padding:10px;font:inherit;cursor:pointer}
+.card:hover,.card:focus{border-color:var(--accent-light)}
+.card .ic{font-size:1.8rem}.card b{display:block;margin:.2rem 0}.card span{font-size:.82rem;color:var(--muted);display:block}
+@media (max-width:640px){.card{width:100%;display:flex;gap:10px;align-items:center}.card .ic{font-size:1.6rem}.chip{min-width:70px;padding:4px 8px}}
+.ov.up{background:rgba(9,20,32,.94)}.ov.up h3{font-size:1.4rem;margin:.2rem 0}.ov.up p{margin:.2rem 0}
+@media (max-width:640px){.ov.up{overflow:auto;padding:6px}.ov.up h3{font-size:1.05rem}.card span{font-size:.74rem}.card{padding:6px}}
+
+</style>
+<!--dark-form-fix--><style id="dark-form-fix">
+/* Written by Claude (AI). Makes dropdown lists, text boxes and text selection readable in both themes. */
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"] select,:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] input:not([type]),:root[data-theme="dark"] input[type="text"],:root[data-theme="dark"] input[type="search"],
+:root[data-theme="dark"] input[type="number"],:root[data-theme="dark"] input[type="email"],:root[data-theme="dark"] input[type="url"],
+:root[data-theme="dark"] input[type="password"]{background-color:#1c2128;color:#e6edf3;border-color:rgba(255,255,255,.22)}
+:root[data-theme="dark"] option,:root[data-theme="dark"] optgroup{background-color:#1c2128;color:#e6edf3}
+:root[data-theme="dark"] option:checked,:root[data-theme="dark"] option:hover{background-color:#b45309;color:#fff}
+:root[data-theme="light"] select,:root[data-theme="light"] textarea,
+:root[data-theme="light"] input:not([type]),:root[data-theme="light"] input[type="text"],:root[data-theme="light"] input[type="search"],
+:root[data-theme="light"] input[type="number"],:root[data-theme="light"] input[type="email"],:root[data-theme="light"] input[type="url"],
+:root[data-theme="light"] input[type="password"]{background-color:#fff;color:#1f2328}
+:root[data-theme="light"] option,:root[data-theme="light"] optgroup{background-color:#fff;color:#1f2328}
+:root[data-theme="dark"] ::selection{background:#f59e0b;color:#111}
+:root[data-theme="light"] ::selection{background:#fcd34d;color:#111}
+select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #f59e0b;outline-offset:1px}
+</style><!--/dark-form-fix-->
+</head>
+<body>
+<header>
+  <h1>Kevin HY Hau - Hello World 👋 </h1><br>
+  <h2 class="ch">Pirate Cannons</h2>
+  <p>Chapter 65 · Two cartoon pirate ships trade cannon fire. Real arcs, wind, wood that splinters and hulls that sink</p>
+  <div class="tools"><button class="btn" id="themeBtn" type="button" title="Switch light / dark">🌙 Dark</button></div>
+</header>
+<main>
+<div class="hud thead">
+  <div class="chip"><small>Round</small><b id="round">1</b></div>
+  <div class="chip"><small>Wind</small><b id="windTxt">-</b></div>
+  <div class="chip you"><small>Your ship</small><b id="youHud">-</b></div>
+  <div class="chip foe"><small>Enemy ship</small><b id="foeHud">-</b></div>
+  <div class="chip"><small>Best</small><b id="best">-</b></div>
+</div>
+<div class="stage tboardwrap" id="stage">
+  <canvas id="cv" aria-label="Two pirate ships"></canvas>
+  <div class="ov" id="ovEnd"><h3 id="endH">Victory!</h3><p id="endP"></p><button class="btn primary" data-act="again" type="button">Play again</button></div>
+  <div class="ov up" id="ovUp"><h3>Round over: pick an upgrade</h3><p id="upTxt">Your enemy will pick one too.</p><div id="cards" class="cards"></div></div>
+</div>
+<div class="msg" id="msg">Move the mouse to aim, click to fire.</div>
+<div class="ammo tbar" id="ammo"></div>
+<div class="acts tbar">
+  <button class="btn sm primary" data-act="fire" type="button">🔥 Fire (Space)</button>
+  <button class="btn sm" data-act="again" id="bNew" type="button">New game (N)</button>
+  <button class="btn sm" data-act="online" id="bOnline" type="button">🌐 2 players, online</button>
+</div>
+<p class="recline" id="recLine"></p>
+<div class="setBox"><div id="panel"></div></div>
+<p class="hint">Changing a setting starts a new game. Best = fewest rounds to win, kept for each difficulty. On a phone, turn it sideways for a bigger sea.</p>
+<details class="how"><summary>How to play</summary>
+<ul>
+  <li>You are the ship on the left. Ships take turns, you shoot first. Win by <b>killing the enemy captain</b> (the pirate in the red coat) or by <b>sinking the ship</b>.</li>
+  <li><b>Aim (default):</b> move the mouse over the sea. The cannon points at the mouse and the dotted line shows the shot; <b>the farther the mouse is from your cannon, the harder the shot</b>. Click to fire. On a touch screen, drag and let go. In Settings you can switch to <b>pull back like a catapult</b> instead. Keys: ↑↓ angle, ←→ power, Space fire, 1-5 pick a shell.</li>
+  <li><b>Physics:</b> shots arc under gravity and are pushed by the wind (the arrow in the sky) and slowed by air. Heavy shots are pushed less. Hits shove, tilt and dip the ship.</li>
+  <li><b>Wood:</b> a shot breaks a block only if it hits hard enough, so a slow lob bounces off. Anything not joined to the hull falls: shoot out the hull under the mast and the mast comes down.</li>
+  <li><b>Floating:</b> the hull blocks hold the ship up. Heavy iron plating makes it sit lower. Lose too much hull and it sinks.</li>
+  <li><b>Upgrades:</b> after each round you pick 1 of 3. Your enemy picks too, so the two ships slowly become different: iron, shields, a strong mast, repairs, more powder, a spyglass, or new shells (heavy, chain, grapeshot, bombs).</li>
+</ul></details>
+
+</main>
+<footer>
+  <p>🚀 Built and deployed by <strong>Kevin Hon Yin Hau</strong> </p>
+  <p>
+    <a href="https://www.linkedin.com/in/kevin-hon-yin-h-799a1413/">Linkedin</a>
+    <br>
+    <a href="../index.html">Home</a>
+  </p>
+  <p class="credit">🤖 This chapter was written entirely by Claude, an AI assistant made by Anthropic, at Kevin's request. The idea of lobbing shots at a target is the well-known physics-artillery family.</p>
+  <p class="copyright">© 2026 Kevin HY Hau. All rights reserved.</p>
+</footer>
+<script>
+/* KIT core: namespace + tiny helpers. Everything else hangs off window.KIT. */
+(function (g) {
+  const KIT = g.KIT = g.KIT || {};
+  KIT.$ = id => document.getElementById(id);
+  KIT.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  KIT.lerp = (a, b, t) => a + (b - a) * t;
+  /* setText: touch the DOM only when the text really changed */
+  KIT.setText = (el, v) => { v = String(v); if (el._t !== v) { el._t = v; el.textContent = v; } };
+  /* el('div', {class:'x'}, 'text') */
+  KIT.el = (tag, attrs, html) => { const e = document.createElement(tag); for (const k in (attrs || {})) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; };
+})(window);
+
+/* KIT.store: safe localStorage. Never throws. Merges saved data over defaults.
+   const S = KIT.store('kevinhyhau.ch15.v1', {best:0});  S.st.best = 5;  S.save(); */
+(function () {
+  KIT.store = function (key, defaults) {
+    const st = JSON.parse(JSON.stringify(defaults || {}));
+    try { Object.assign(st, JSON.parse(localStorage.getItem(key) || '{}')); } catch (e) {}
+    const save = () => { try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {} };
+    const reset = () => { try { localStorage.removeItem(key); } catch (e) {} };
+    return { st, save, reset };
+  };
+})();
+
+/* KIT.rng: seeded random numbers (mulberry32). Same seed = same sequence. */
+(function () {
+  const mulberry = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  KIT.rng = {
+    mulberry, hash,
+    fromString: s => mulberry(hash(String(s))),
+    /* daily(): everyone gets the same generator on the same (UTC) date */
+    dailySeed: (salt) => hash((salt || '') + new Date().toISOString().slice(0, 10)),
+    daily: salt => mulberry(KIT.rng.dailySeed(salt)),
+    int: (r, n) => Math.floor(r() * n),
+    pick: (r, arr) => arr[Math.floor(r() * arr.length)],
+    shuffle: (r, arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  };
+})();
+
+/* KIT.loop: requestAnimationFrame loop with a capped time step and auto-pause when the tab is hidden.
+   const L = KIT.loop((dt, t) => update(dt), dt => draw());  L.start();  L.paused = true; */
+(function () {
+  KIT.loop = function (update, draw, maxDt) {
+    maxDt = maxDt || 0.05; let last = 0, raf = 0, t = 0;
+    const L = { paused: false, running: false,
+      start() { if (L.running) return; L.running = true; last = performance.now(); raf = requestAnimationFrame(tick); },
+      stop() { L.running = false; cancelAnimationFrame(raf); } };
+    function tick(now) {
+      if (!L.running) return;
+      const dt = Math.min(maxDt, (now - last) / 1000); last = now;
+      if (!L.paused) { t += dt; update && update(dt, t); }
+      draw && draw(dt, t);
+      raf = requestAnimationFrame(tick);
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { L.paused = true; L.onHide && L.onHide(); } else last = performance.now(); });
+    return L;
+  };
+})();
+
+/* KIT.canvas: fixed logical size on any screen + sharp on retina. KIT.cache: paint once, draw many times. */
+(function () {
+  /* const C = KIT.canvas(el, 960, 540);  C.ctx draws in 960x540 units whatever the real size is. Call C.fit() on resize. */
+  KIT.canvas = function (cv, W, H, maxDpr) {
+    const ctx = cv.getContext('2d'), C = { ctx, W, H, dpr: 1, fit };
+    function fit() {
+      const r = cv.getBoundingClientRect(); C.dpr = Math.min(maxDpr || 2, window.devicePixelRatio || 1);
+      cv.width = Math.round(r.width * C.dpr); cv.height = Math.round(r.height * C.dpr);
+      ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    }
+    fit(); window.addEventListener('resize', fit);
+    /* convert a pointer event to logical coordinates */
+    C.pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+    return C;
+  };
+  /* const bg = KIT.cache(960, 540, ctx => paintBackground(ctx));  then ctx.drawImage(bg, 0, 0) each frame */
+  KIT.cache = function (w, h, paint) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); return c;
+  };
+})();
+
+/* KIT.sfx: synthesised sounds, no files. AudioContext starts on the first tap (browsers require that).
+   const A = KIT.sfx(() => S.st.sound);   A.beep(440, .1, 'square', .15);  A.noise(.2, .2);  A.slide(800, 200, .3) */
+(function () {
+  KIT.sfx = function (isOn) {
+    let ac = null; const on = () => (isOn ? isOn() : true);
+    const get = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; };
+    ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, get, { once: true }));
+    const A = {
+      get ctx() { return ac; },
+      beep(f, d, type, vol, when) { if (!on()) return; const c = get(); if (!c) return; const t = c.currentTime + (when || 0), o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(vol == null ? .15 : vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02); },
+      slide(f1, f2, d, type, vol) { if (!on()) return; const c = get(); if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sawtooth'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d); g.gain.setValueAtTime(vol == null ? .12 : vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02); },
+      noise(d, vol) { if (!on()) return; const c = get(); if (!c) return; const n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+        for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = vol == null ? .2 : vol; s.connect(g).connect(c.destination); s.start(); }
+    };
+    return A;
+  };
+})();
+
+/* KIT.settings: one schema describes the whole settings panel, the saved data and the Randomise button.
+   schema item: {id, label, type:'range'|'check'|'select', min, max, step, options:[[value,label]], def, show:(st)=>bool}
+   const P = KIT.settings(schema, S.st, $('panel'), () => { S.save(); apply(); });  P.randomise(); P.refresh(); */
+(function () {
+  KIT.settings = function (schema, st, host, onChange) {
+    const rows = {};
+    schema.forEach(s => { if (st[s.id] === undefined) st[s.id] = s.def; });
+    /* clamp everything against the schema so bad saved data can't break the game */
+    function sanitise() { schema.forEach(s => {
+      if (s.type === 'range') st[s.id] = KIT.clamp(+st[s.id] || 0, s.min, s.max);
+      else if (s.type === 'check') st[s.id] = !!st[s.id];
+      else if (s.type === 'select' && !s.options.some(o => o[0] === st[s.id])) st[s.id] = s.def; }); }
+    sanitise();
+    schema.forEach(s => {
+      const row = KIT.el('label', { class: 'set-row' }); let inp;
+      row.appendChild(KIT.el('span', { class: 'set-name' }, s.label));
+      if (s.type === 'range') { inp = KIT.el('input', { type: 'range', min: s.min, max: s.max, step: s.step || 1 }); }
+      else if (s.type === 'check') { inp = KIT.el('input', { type: 'checkbox' }); }
+      else { inp = KIT.el('select', {}, s.options.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')); }
+      inp.addEventListener('input', () => { st[s.id] = s.type === 'check' ? inp.checked : s.type === 'range' ? +inp.value : inp.value; refresh(); onChange && onChange(s.id); });
+      row.appendChild(inp); host.appendChild(row); rows[s.id] = { row, inp, s };
+    });
+    function refresh() { sanitise(); schema.forEach(s => { const r = rows[s.id]; if (s.type === 'check') r.inp.checked = st[s.id]; else r.inp.value = st[s.id];
+      r.row.style.display = !s.show || s.show(st) ? '' : 'none'; }); }
+    function randomise(r) { r = r || Math.random; schema.forEach(s => { if (s.noRandom) return;
+      if (s.type === 'range') { const k = Math.round(r() * ((s.max - s.min) / (s.step || 1))); st[s.id] = s.min + k * (s.step || 1); }
+      else if (s.type === 'check') st[s.id] = r() < .5; else st[s.id] = s.options[Math.floor(r() * s.options.length)][0]; }); refresh(); onChange && onChange('*'); }
+    refresh();
+    return { refresh, randomise, reset() { schema.forEach(s => st[s.id] = s.def); refresh(); onChange && onChange('*'); } };
+  };
+})();
+
+/* KIT.ui: theme switch, toast, overlay cards, delegated button actions. */
+(function () {
+  const $ = KIT.$;
+  KIT.ui = {
+    /* theme(btn, st, save): st.dark true/false, toggled by a button */
+    theme(btn, st, save) {
+      const apply = () => { document.documentElement.dataset.theme = st.dark === false ? 'light' : 'dark'; btn.textContent = st.dark === false ? '☀️ Light' : '🌙 Dark'; };
+      btn.onclick = () => { st.dark = st.dark === false; apply(); save && save(); }; apply();
+    },
+    /* toast('Saved') - small message that fades away */
+    toast(msg, ms) {
+      let t = $('kitToast'); if (!t) { t = KIT.el('div', { id: 'kitToast', class: 'kit-toast' }); document.body.appendChild(t); }
+      t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms || 1800);
+    },
+    /* overlays(ids): show/hide cards that use class .ov  ->  O.show('ovWin'), O.hide('ovWin'), O.hideAll(), O.open('ovWin') */
+    overlays(ids) {
+      const O = { show(id) { $(id).classList.add('show'); }, hide(id) { $(id).classList.remove('show'); }, open: id => $(id).classList.contains('show'),
+        hideAll() { ids.forEach(i => $(i).classList.remove('show')); } };
+      return O;
+    },
+    /* actions(root, {again(){...}, home(){...}}): one click handler for every [data-act] button */
+    actions(root, table) {
+      root.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && table[b.dataset.act]) table[b.dataset.act](b, e); });
+    }
+  };
+})();
+
+/* KIT.input: keyboard table, swipe, and the test hook. */
+(function () {
+  KIT.input = {
+    /* keys({ArrowLeft:0, a:0}, v => move(v))  - one table, arrows and WASD share code. Ignores Ctrl/Cmd/Alt combos. */
+    keys(table, fn) {
+      window.addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key in table ? e.key : e.key.toLowerCase();
+        if (k in table) { e.preventDefault(); fn(table[k], e); } });
+    },
+    /* swipe(el, dir => ..., 24) - dir: 0 left, 1 up, 2 right, 3 down. Add CSS touch-action:none to el. */
+    swipe(el, fn, min) {
+      let sx = 0, sy = 0, down = false; min = min || 24;
+      el.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sy = e.clientY; });
+      window.addEventListener('pointerup', e => { if (!down) return; down = false; const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < min) return; fn(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 2) : (dy < 0 ? 1 : 3)); });
+      el.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+    },
+    /* pointer(el, {down(p,e), move(p,e), up(p,e)}) with positions in element pixels (or pass canvas helper C.pos) */
+    pointer(el, h, toPos) {
+      toPos = toPos || (e => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; });
+      el.addEventListener('pointerdown', e => h.down && h.down(toPos(e), e));
+      el.addEventListener('pointermove', e => h.move && h.move(toPos(e), e));
+      window.addEventListener('pointerup', e => h.up && h.up(toPos(e), e));
+    }
+  };
+  /* test hook: KIT.hook({move, newGame, get score(){...}}) -> window.__g  (bots and Playwright use this) */
+  KIT.hook = obj => { window.__g = obj; return obj; };
+})();
+
+/* KIT.pwa: make a page behave like an installed app.
+   KIT.pwa.register('sw.js')   offline support (needs https or localhost)
+   KIT.pwa.hint(el)            shows el on iPhone/iPad Safari when not installed ("Share, Add to Home Screen")
+   KIT.pwa.installButton(btn)  shows btn on Android/Chrome when the browser offers to install
+   When opened from the home screen the <html> gets class "app" (CSS hides the site header there). */
+(function () {
+  const ua = navigator.userAgent || '';
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  if (standalone) document.documentElement.classList.add('app');
+  let deferred = null;
+  KIT.pwa = {
+    ios, app: standalone,
+    register(url) { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => navigator.serviceWorker.register(url || 'sw.js').catch(() => {})); },
+    hint(el) { if (el && ios && !standalone) el.style.display = ''; },
+    installButton(btn) {
+      if (!btn) return;
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.style.display = ''; });
+      btn.addEventListener('click', () => { if (!deferred) return; deferred.prompt(); deferred = null; btn.style.display = 'none'; });
+      window.addEventListener('appinstalled', () => { btn.style.display = 'none'; });
+    }
+  };
+})();
+
+</script>
+<script src="../qrcode.js"></script>
+<script src="../online.js"></script>
+<script>
+// Pirate Cannons rules and physics (no drawing here, so bots can test them). Units: 1 cell of a ship = 1 world unit.
+// World: 80 wide, 45 high, sea level near y = 8, gravity 12 units/s^2. The player's ship is on the left, the enemy on the right.
+(function (root) {
+  'use strict';
+  /* Same numbers on every phone. Browsers may round Math.sin, cos, exp, atan and hypot a tiny bit differently, and in a game played on two phones
+     a tiny difference grows into a different splinter or a captain who lives on one screen and dies on the other. So this file uses its own versions,
+     built only from + - * / and sqrt, which every browser must round the same way. */
+  const Math = (() => {
+    const M = globalThis.Math, D = Object.create(M), PIO2 = 1.5707963267948966, PIO2_HI = 1.5707963267341256, PIO2_LO = 6.077100506506192e-11;
+    const sinP = x => { const z = x * x; return x + x * z * (-1 / 6 + z * (1 / 120 + z * (-1 / 5040 + z * (1 / 362880 + z * (-1 / 39916800 + z * (1 / 6227020800 + z * (-1 / 1307674368000))))))); };
+    const cosP = x => { const z = x * x; return 1 + z * (-1 / 2 + z * (1 / 24 + z * (-1 / 720 + z * (1 / 40320 + z * (-1 / 3628800 + z * (1 / 479001600 + z * (-1 / 87178291200 + z * (1 / 20922789888000)))))))); };
+    const red = x => { const q = M.round(x / PIO2); return [x - q * PIO2_HI - q * PIO2_LO, ((q % 4) + 4) % 4]; };
+    D.sin = x => { if (!isFinite(x)) return NaN; const [r, q] = red(x); return q === 0 ? sinP(r) : q === 1 ? cosP(r) : q === 2 ? -sinP(r) : -cosP(r); };
+    D.cos = x => { if (!isFinite(x)) return NaN; const [r, q] = red(x); return q === 0 ? cosP(r) : q === 1 ? -sinP(r) : q === 2 ? -cosP(r) : sinP(r); };
+    D.exp = x => {
+      if (x !== x) return NaN; if (x > 709) return Infinity; if (x < -745) return 0;
+      const k = M.round(x / 0.6931471805599453), r = x - k * 0.6931471803691238 - k * 1.9082149292705877e-10;
+      let t = 1, y = 1; for (let n = 1; n <= 14; n++) { t = t * r / n; y += t; }
+      if (k > 0) for (let i = 0; i < k; i++) y *= 2; else for (let i = 0; i < -k; i++) y *= .5; return y;
+    };
+    D.atan = x => {
+      if (x !== x) return NaN; if (x < 0) return -D.atan(-x); if (x > 1) return PIO2 - D.atan(1 / x);
+      let a = x / (1 + M.sqrt(1 + x * x)); a = a / (1 + M.sqrt(1 + a * a));        // atan(x) = 4 atan(a), with a under 0.2
+      const z = a * a; let t = a, y = a; for (let n = 1; n <= 12; n++) { t *= -z; y += t / (2 * n + 1); } return 4 * y;
+    };
+    D.hypot = (...v) => { let s = 0; for (const x of v) s += x * x; return M.sqrt(s); };
+    return D;
+  })();
+  const K = 1.5, W = 80, H = 45, WATER = 8, G = 12, NX = 14, NY = 10, VMAX = 34, SUBSTEPS = 4, DEFAULT_CD = 0.0016;
+  const TYPES = {                                   // hp = energy a block takes before it breaks; mass = how much it weighs (floats the ship lower)
+    hull: { cls: 'hull', hp: 200, mass: .35 }, iron: { cls: 'iron', hp: 520, mass: 1.0 }, deck: { cls: 'deck', hp: 170, mass: .4 },
+    mast: { cls: 'mast', hp: 150, mass: .3 }, sail: { cls: 'sail', hp: 28, mass: .1 }, shield: { cls: 'shield', hp: 170, mass: .5 }
+  };
+  const AMMO = {                                    // m = mass of one projectile, r = radius, n = how many are fired
+    ball: { m: 1, r: .38, n: 1, name: 'Cannonball' }, heavy: { m: 2.2, r: .5, n: 1, name: 'Heavy shot' }, chain: { m: 1.3, r: .45, n: 1, name: 'Chain shot' },
+    grape: { m: .25, r: .2, n: 5, name: 'Grapeshot' }, bomb: { m: 1.4, r: .45, n: 1, name: 'Bomb' }
+  };
+  const MULT = {                                    // how well each shot breaks each kind of block
+    ball: { hull: 1, iron: 1, deck: 1, mast: 1, sail: 1, shield: 1 }, heavy: { hull: 1.15, iron: 1, deck: 1.15, mast: 1.15, sail: 1, shield: 1.15 },
+    chain: { hull: .5, iron: .35, deck: .5, mast: 2.5, sail: 4, shield: .5 }, grape: { hull: .8, iron: .5, deck: .9, mast: .8, sail: 1, shield: .8 },
+    bomb: { hull: 1, iron: .8, deck: 1, mast: 1, sail: 2, shield: 1 }
+  };
+  const BOMB_R = 3.6, BOMB_E = 760;
+  const CANNON = { x: 4.3, y: 3.5, len: 1.7 };      // pivot in ship-local coordinates (x from the middle of the ship, y up from the keel)
+  const IRON_ORDER = [[13, 2], [12, 2], [12, 1], [11, 1], [11, 2], [10, 2], [10, 1], [11, 0], [9, 2], [9, 1], [10, 0], [8, 2]];
+  const SHIELD_ORDER = [[6, 3], [6, 4], [7, 3], [7, 4]];
+  const UPGRADES = {
+    iron: { cap: 3, kind: 'def', icon: '🛡️', title: 'Iron plating', desc: 'Four hull blocks at the bow become iron. Tough, but heavy: the ship sits lower.' },
+    shield: { cap: 2, kind: 'def', icon: '🪵', title: 'Deck shield', desc: 'Planks between the captain and the enemy. A lob over the top still gets through.' },
+    mast: { cap: 1, kind: 'def', icon: '⛵', title: 'Strong mast', desc: 'Mast and sails take much more damage before they fall.' },
+    repair: { cap: 99, kind: 'def', icon: '🔧', title: 'Repair crew', desc: 'Rebuilds up to 6 broken blocks and mends damaged ones.' },
+    powder: { cap: 3, kind: 'off', icon: '💥', title: 'More powder', desc: 'Cannon fires about 10% faster: longer range, harder hits.' },
+    spy: { cap: 3, kind: 'off', icon: '🔭', title: 'Spyglass', desc: 'Better aim: a longer guide for you, a steadier hand for the enemy.' },
+    heavy: { ammo: 3, kind: 'ammo', icon: '⚫', title: 'Heavy shot x3', desc: 'Twice the weight at the same powder: slower, less pushed by wind, shoves the ship hard.' },
+    chain: { ammo: 3, kind: 'ammo', icon: '⛓️', title: 'Chain shot x3', desc: 'Shreds masts and sails, weak against hulls.' },
+    grape: { ammo: 3, kind: 'ammo', icon: '🔸', title: 'Grapeshot x3', desc: 'Five small balls in a fan. Wipes out the crew on deck.' },
+    bomb: { ammo: 3, kind: 'ammo', icon: '💣', title: 'Bomb x3', desc: 'Blows up on contact and wrecks everything nearby.' }
+  };
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const surface = (x, t) => WATER + .28 * Math.sin(.22 * x + 1.2 * t) + .16 * Math.sin(.47 * x - .8 * t + 1.3);
+  const slope = (x, t) => .28 * .22 * Math.cos(.22 * x + 1.2 * t) + .16 * .47 * Math.cos(.47 * x - .8 * t + 1.3);
+
+  // ---------- ships ----------
+  function addCell(ship, ix, iy, type) {
+    const T = TYPES[type]; const c = { id: ship.nextId++, ix, iy, type, cls: T.cls, hp: T.hp, maxHp: T.hp, mass: T.mass };
+    ship.cells[iy * NX + ix] = c; ship.plan[iy * NX + ix] = type; return c;
+  }
+  function newShip(side) {
+    const s = { side, f: side === 0 ? 1 : -1, x0: side === 0 ? 17 : 63, xs: 0, xv: 0, keelY: WATER - 1.8, dr: 1.8, drV: 0, th: 0, thV: 0, nextId: 1, cells: new Array(NX * NY).fill(null), plan: new Array(NX * NY).fill(null),
+      crew: [], ammo: { ball: Infinity, heavy: 0, chain: 0, grape: 0, bomb: 0 }, powder: 0, spy: 0, lv: {}, sunk: false, dirty: true, aim: { a: 40, p: .6 }, mastBoost: 1, shots: 0, hits: 0, eq: 1.8, mass: 20 };
+    for (let iy = 0; iy < 3; iy++) { const a = 2 - iy; for (let ix = a; ix < NX - a; ix++) addCell(s, ix, iy, 'hull'); }    // rows 0,1,2 are 10, 12, 14 wide
+    for (let ix = 12; ix < 14; ix++) addCell(s, ix, 3, 'deck');                                                          // raised bow
+    for (let iy = 3; iy < 7; iy++) for (let ix = 0; ix < 6; ix++) if (iy === 6 || ix === 0 || ix === 5) addCell(s, ix, iy, 'deck');   // stern cabin: two walls and a roof, hollow inside, the captain sits in it
+    for (let iy = 3; iy < 10; iy++) addCell(s, 8, iy, 'mast');
+    for (let iy = 5; iy < 9; iy++) for (const ix of [6, 7, 9, 10]) addCell(s, ix, iy, 'sail');
+    s.crew.push({ kind: 'captain', ix: 2.9, base: 3, alive: true, falling: false, vy: 0, hurt: 0 });
+    s.crew.push({ kind: 'crew', ix: 9.5, base: 3, alive: true, falling: false, vy: 0, hurt: 0 });
+    s.crew.push({ kind: 'crew', ix: 10.5, base: 3, alive: true, falling: false, vy: 0, hurt: 0 });
+    return s;
+  }
+  const cellAt = (s, ix, iy) => (ix < 0 || iy < 0 || ix >= NX || iy >= NY) ? null : s.cells[iy * NX + ix];
+  function toWorld(s, lx, ly) {                      // ship-local (x from the middle, y up from the keel) -> world
+    const x = s.f * lx * K, y = ly * K, c = Math.cos(s.th), n = Math.sin(s.th), ox = s.x0 + s.xs;
+    return [ox + x * c - y * n, s.keelY + x * n + y * c];
+  }
+  function toLocal(s, wx, wy) {
+    const dx = wx - (s.x0 + s.xs), dy = wy - s.keelY, c = Math.cos(s.th), n = Math.sin(s.th);
+    return [s.f * (dx * c + dy * n) / K, (-dx * n + dy * c) / K];
+  }
+  function shipStats(s) {                            // weight, centre of mass, buoyancy for a given draft
+    let m = 0, mx = 0;
+    for (const c of s.cells) if (c) { m += c.mass; mx += c.mass * (c.ix + .5); }
+    m += 1.0; mx += 1.0 * (CANNON.x + 7);
+    for (const k of s.crew) if (k.alive) { m += .2; mx += .2 * k.ix; }
+    return { m, mx: mx / m - 7 };
+  }
+  function buoy(s, d) {                              // upthrust when the waterline is d above the keel: intact hull cells push up in proportion to how deep they are
+    let b = 0, bx = 0;
+    for (let iy = 0; iy < 3; iy++) { const sub = clamp(d - iy, 0, 1); if (sub <= 0) continue; for (let ix = 0; ix < NX; ix++) { const c = s.cells[iy * NX + ix]; if (c) { b += sub; bx += sub * (ix + .5 - 7); } } }
+    return { b, bx: b ? bx / b : 0 };
+  }
+  function equilibrium(s) {
+    const st = shipStats(s); s.mass = st.m; s.comX = st.mx;
+    let lo = 0, hi = 3.6;
+    if (buoy(s, hi).b < st.m) { s.eq = 16; s.bx = 0; return; }             // not enough hull left: it sinks
+    for (let i = 0; i < 22; i++) { const mid = (lo + hi) / 2; if (buoy(s, mid).b < st.m) lo = mid; else hi = mid; }
+    s.eq = hi; s.bx = buoy(s, hi).bx;
+  }
+  function hullFraction(s) { let n = 0, t = 0; for (let iy = 0; iy < 3; iy++) for (let ix = 0; ix < NX; ix++) if (s.plan[iy * NX + ix]) { t++; if (s.cells[iy * NX + ix]) n++; } return t ? n / t : 0; }
+
+  // ---------- world ----------
+  function newWorld(o) {
+    o = o || {};
+    const rand = o.rand || Math.random;
+    const w = { W, H, WATER, rand, t: 0, ships: [newShip(0), newShip(1)], proj: [], debris: [], events: [], phase: 'aim', turn: 0, round: 1, wind: 0, windMax: o.wind == null ? 3.5 : o.wind,
+      cd: o.cd == null ? DEFAULT_CD : o.cd, upgrades: o.upgrades !== false, over: null, settleT: 0, shot: null, last: [null, null], stats: { shots: [0, 0], hits: [0, 0] }, offers: null };
+    newWind(w);
+    for (const s of w.ships) equilibrium(s), s.dr = s.eq;
+    return w;
+  }
+  function newWind(w) { w.wind = w.windMax ? Math.round((w.rand() * 2 - 1) * w.windMax * 10) / 10 : 0; }
+
+  const ev = (w, e) => w.events.push(e);
+const markHit = (w, owner) => { if (w.shot && !w.shot.hit) { w.shot.hit = true; w.stats.hits[owner]++; } };
+  function addImpulse(s, hx, hy, Jx, Jy) {           // a hit pushes, dips and tilts the ship
+    s.xv += Jx / (s.mass * 3); s.drV += -Jy / (s.mass * 4);
+    const rx = hx - (s.x0 + s.xs), ry = hy - (s.keelY + 2);
+    s.thV += (rx * Jy - ry * Jx) / 220;
+  }
+  function spawnDebris(w, x, y, vx, vy, kind, n, size) {
+    for (let i = 0; i < n; i++) w.debris.push({ x, y, vx: vx + (w.rand() - .5) * 5, vy: vy + (w.rand() - .2) * 4 + 1, rot: w.rand() * 6, spin: (w.rand() - .5) * 12, size: size * (.6 + w.rand() * .6), kind, life: 3.2 + w.rand(), wet: false });
+  }
+  function breakCell(w, s, c, vx, vy) {              // a block is destroyed
+    s.cells[c.iy * NX + c.ix] = null; s.dirty = true;
+    const [wx, wy] = toWorld(s, c.ix + .5 - 7, c.iy + .5);
+    ev(w, { t: 'break', x: wx, y: wy, cls: c.cls, side: s.side });
+    spawnDebris(w, wx, wy, vx * .3, vy * .3, c.cls, c.cls === 'sail' ? 2 : 4, .45 * K);
+  }
+  function structure(w, s) {                         // anything no longer joined to the hull falls off
+    const seen = new Uint8Array(NX * NY), q = [];
+    for (let iy = 0; iy < 3; iy++) for (let ix = 0; ix < NX; ix++) { const c = s.cells[iy * NX + ix]; if (c && (c.cls === 'hull' || c.cls === 'iron')) { seen[iy * NX + ix] = 1; q.push(c); } }
+    while (q.length) { const c = q.pop(); if (c.cls === 'sail') continue; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = cellAt(s, c.ix + dx, c.iy + dy); if (n && !seen[n.iy * NX + n.ix]) { seen[n.iy * NX + n.ix] = 1; q.push(n); } } }
+    let fell = 0;
+    for (const c of s.cells) if (c && !seen[c.iy * NX + c.ix]) {
+      s.cells[c.iy * NX + c.ix] = null; fell++; const [wx, wy] = toWorld(s, c.ix + .5 - 7, c.iy + .5);
+      w.debris.push({ x: wx, y: wy, vx: s.f * (w.rand() - .3) * 2, vy: w.rand() * 2, rot: s.th, spin: (w.rand() - .5) * 5, size: K, kind: c.cls, block: true, life: 4, wet: false });
+      ev(w, { t: 'fall', x: wx, y: wy, cls: c.cls, side: s.side });
+    }
+    if (fell) s.dirty = true;
+  }
+  function killCrew(w, s, k, vx, vy) {
+    if (!k.alive) return; k.alive = false; s.dirty = true;
+    const [wx, wy] = toWorld(s, k.ix - 7, k.base + .8);
+    w.debris.push({ x: wx, y: wy, vx: vx * .35 + (w.rand() - .5) * 3, vy: vy * .35 + 3 + w.rand() * 3, rot: 0, spin: (w.rand() - .5) * 10, size: 1, kind: k.kind, life: 4, wet: false });
+    ev(w, { t: 'crewDie', side: s.side, kind: k.kind, x: wx, y: wy });
+  }
+
+  // ---------- shooting ----------
+  function muzzle(s) {
+    const a = s.aim.a * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a);
+    const [px, py] = toWorld(s, CANNON.x, CANNON.y), [qx, qy] = toWorld(s, CANNON.x + dx * CANNON.len, CANNON.y + dy * CANNON.len);
+    return { x: qx, y: qy, px, py, dirx: qx - px, diry: qy - py };
+  }
+  function fire(w, side, angle, power, ammo) {
+    const s = w.ships[side], am = AMMO[ammo];
+    if (w.phase !== 'aim' || w.turn !== side || !am || !(s.ammo[ammo] > 0)) return null;
+    s.aim.a = clamp(angle, 5, 85); s.aim.p = clamp(power, .15, 1);
+    const mz = muzzle(s), len = Math.hypot(mz.dirx, mz.diry), ux = mz.dirx / len, uy = mz.diry / len;
+    const speed = VMAX * (1 + .1 * s.powder) * s.aim.p / Math.sqrt(am.m * am.n);
+    for (let i = 0; i < am.n; i++) {
+      const spread = am.n > 1 ? (i - (am.n - 1) / 2) * .045 + (w.rand() - .5) * .02 : 0, c = Math.cos(spread), n = Math.sin(spread);
+      const dx = ux * c - uy * n, dy = ux * n + uy * c;
+      w.proj.push({ x: mz.x, y: mz.y, vx: dx * speed, vy: dy * speed, m: am.m, r: am.r, type: ammo, owner: side, alive: true, wet: false, wetT: 0, age: 0, spin: 0 });
+    }
+    if (isFinite(s.ammo[ammo])) s.ammo[ammo]--;
+    s.shots++; w.stats.shots[side]++;
+    addImpulse(s, mz.px, mz.py, -ux * am.m * am.n * speed * .35, -uy * am.m * am.n * speed * .35);   // recoil
+    ev(w, { t: 'fire', side, x: mz.x, y: mz.y, ammo, ux, uy });
+    w.phase = 'fly'; w.shot = { side, ammo, t: 0, hit: false }; w.settleT = 0;
+    return true;
+  }
+  function explode(w, x, y, owner) {
+    ev(w, { t: 'boom', x, y });
+    if (y < surface(x, w.t) - .2) return;
+    for (const s of w.ships) {
+      let hitShip = false;
+      for (const c of s.cells.slice()) if (c) {
+        const [wx, wy] = toWorld(s, c.ix + .5 - 7, c.iy + .5), d = Math.hypot(wx - x, wy - y);
+        if (d > BOMB_R) continue;
+        hitShip = true; const e = BOMB_E / (1 + (d / 1.3) * (d / 1.3)) * MULT.bomb[c.cls];
+        if (e >= c.hp) breakCell(w, s, c, (wx - x) * 3, (wy - y) * 3 + 2); else c.hp -= e;
+      }
+      for (const k of s.crew) if (k.alive) { const [wx, wy] = toWorld(s, k.ix - 7, k.base + .8); if (Math.hypot(wx - x, wy - y) < BOMB_R * .9) { killCrew(w, s, k, (wx - x) * 3, (wy - y) * 3); hitShip = true; } }
+      if (hitShip) { addImpulse(s, x, y, (s.x0 - x) * 14, 8 * (BOMB_R) ); structure(w, s); markHit(w, owner); }
+    }
+  }
+  function hitProjectile(w, p, s, c) {               // a projectile meets a block
+    const sp = Math.hypot(p.vx, p.vy);
+    if (p.type === 'bomb') { p.alive = false; explode(w, p.x, p.y, p.owner); return; }
+    const E = .5 * p.m * sp * sp, mult = MULT[p.type][c.cls], need = c.hp / mult;
+    ev(w, { t: 'hit', x: p.x, y: p.y, cls: c.cls, e: E, side: s.side });
+    if (p.owner !== s.side) { markHit(w, p.owner); s.lastHit = w.t; }
+    if (E >= need) {                                  // goes through, slower
+      const E2 = E - need, v2 = Math.sqrt(2 * E2 / p.m), k = sp > 0 ? v2 / sp : 0;
+      const ovx = p.vx, ovy = p.vy; p.vx *= k; p.vy *= k;
+      breakCell(w, s, c, ovx, ovy); structure(w, s);
+      addImpulse(s, p.x, p.y, p.m * (ovx - p.vx), p.m * (ovy - p.vy));
+      if (v2 < 3) p.alive = false;
+    } else {                                          // bounces off
+      c.hp -= E * mult;
+      addImpulse(s, p.x, p.y, p.m * p.vx, p.m * p.vy);
+      spawnDebris(w, p.x, p.y, -p.vx * .1, -p.vy * .1, c.cls, 2, .25);
+      p.alive = false;
+    }
+  }
+  function projVsShip(w, p, s) {
+    const [lx, ly] = toLocal(s, p.x, p.y), cx = lx + 7, pr = p.r / K;
+    if (cx < -2 || cx > NX + 2 || ly < -2 || ly > NY + 2) return false;
+    const ix0 = Math.floor(cx), iy0 = Math.floor(ly); let best = null, bd = 1e9;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {   // wood first: crew behind it are covered
+      const c = cellAt(s, ix0 + dx, iy0 + dy); if (!c) continue;
+      const qx = clamp(cx, c.ix, c.ix + 1), qy = clamp(ly, c.iy, c.iy + 1), d = (cx - qx) * (cx - qx) + (ly - qy) * (ly - qy);
+      if (d < pr * pr && d < bd) { bd = d; best = c; }
+    }
+    if (best) { hitProjectile(w, p, s, best); return true; }
+    for (const k of s.crew) if (k.alive) {
+      if (Math.hypot(cx - k.ix, ly - (k.base + .8)) < pr + (k.kind === 'captain' ? .55 : .5)) {
+        if (p.type === 'bomb') { p.alive = false; explode(w, p.x, p.y, p.owner); return true; }
+        killCrew(w, s, k, p.vx, p.vy); markHit(w, p.owner);
+        if (p.type !== 'grape') p.vx *= .85, p.vy *= .85;
+        if (p.type === 'grape') p.alive = false;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // ---------- stepping ----------
+  function stepProjectiles(w, dt) {
+    for (const p of w.proj) {
+      if (!p.alive) continue;
+      const sp = Math.hypot(p.vx, p.vy);
+      p.vx += (w.wind * .9 / Math.sqrt(p.m) - w.cd * sp * p.vx / p.m) * dt;
+      p.vy += (-G - w.cd * sp * p.vy / p.m) * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.age += dt; p.spin += dt * 9;
+      const surf = surface(p.x, w.t);
+      if (p.y - p.r * .3 < surf) {
+        if (!p.wet) { p.wet = true; ev(w, { t: 'splash', x: p.x, y: surf, s: Math.min(1.6, sp / 25 + .3) }); if (p.type === 'bomb') { p.alive = false; ev(w, { t: 'boom', x: p.x, y: surf, small: true }); continue; } }
+        const k = Math.exp(-7 * dt); p.vx *= k; p.vy *= k; p.wetT += dt;
+        if (p.wetT > .9 || Math.hypot(p.vx, p.vy) < 1.5) { p.alive = false; continue; }
+      }
+      if (p.x < -12 || p.x > W + 12 || p.y < -6) { p.alive = false; if (!p.wet) ev(w, { t: 'lost', x: p.x, y: p.y }); continue; }
+      for (const s of w.ships) { if (!p.alive) break; if (s.side === p.owner) continue; if (Math.abs(p.x - (s.x0 + s.xs)) < 12 * K && p.y < 16 * K + s.keelY) projVsShip(w, p, s); }
+      if (!p.alive && !p.wet) { w.last[p.owner] = { x: p.x, y: p.y, wet: false }; }
+      else if (!p.alive && p.wet) w.last[p.owner] = { x: p.x, y: surf, wet: true };
+    }
+    w.proj = w.proj.filter(p => p.alive);
+  }
+  function stepShip(w, s, dt) {
+    if (s.dirty) { equilibrium(s); s.dirty = false; }
+    const x = s.x0 + s.xs, surf = surface(x, w.t), sl = slope(x, w.t);
+    s.drV += (-18 * (s.dr - s.eq) - 5 * s.drV) * dt; s.dr += s.drV * dt;
+    if (s.eq > 10) s.dr += .45 * dt;                                    // going down
+    const eqT = clamp(-.05 * (s.comX - s.bx) * s.f, -.35, .35) + .6 * Math.atan(sl) * 1;
+    s.thV += (-22 * (s.th - eqT) - 4 * s.thV) * dt; s.th += s.thV * dt;
+    s.xv += (-6 * s.xs - 2.2 * s.xv) * dt; s.xs += s.xv * dt;
+    s.keelY = surf - s.dr * K;
+    for (const k of s.crew) if (k.alive) {                              // crew stand on the topmost block under their feet
+      const col = Math.floor(k.ix); let floor = -1;
+      for (let iy = Math.min(NY - 1, Math.floor(k.base + .15) - 1); iy >= 0; iy--) if (cellAt(s, col, iy)) { floor = iy + 1; break; }
+      if (k.falling) {
+        k.vy -= G / K * dt; k.base += k.vy * dt;
+        if (floor >= 0 && k.base <= floor) { k.base = floor; if (k.vy < -9) killCrew(w, s, k, 0, 0); k.falling = false; k.vy = 0; }
+        else if (k.base < -1.2) killCrew(w, s, k, 0, 0);
+      } else if (floor < k.base - .02) { k.falling = true; k.vy = 0; }
+      if (k.hurt > 0) k.hurt -= dt;
+    }
+    if (!s.sunk && s.dr > 3.15) { s.sunk = true; ev(w, { t: 'sink', side: s.side }); }
+  }
+  function stepDebris(w, dt) {
+    for (const d of w.debris) {
+      d.vy -= G * dt * (d.wet ? .15 : 1); d.x += d.vx * dt; d.y += d.vy * dt; d.rot += d.spin * dt; d.life -= dt;
+      const surf = surface(d.x, w.t);
+      if (!d.wet && d.y < surf) { d.wet = true; ev(w, { t: 'splash', x: d.x, y: surf, s: .5 }); }
+      if (d.wet) { d.vx *= Math.exp(-2 * dt); d.vy *= Math.exp(-3.5 * dt); d.spin *= Math.exp(-1.5 * dt); d.life -= dt; }
+    }
+    w.debris = w.debris.filter(d => d.life > 0 && d.y > -6);
+  }
+  function quiet(w) {
+    if (w.proj.length) return false;
+    for (const d of w.debris) if (!d.wet && d.y > WATER - 1 && Math.abs(d.vy) > 1) return false;
+    for (const s of w.ships) { if (Math.abs(s.drV) > .35 || Math.abs(s.thV) > .12 || Math.abs(s.dr - s.eq) > .3) return false; for (const k of s.crew) if (k.alive && k.falling) return false; }
+    return true;
+  }
+  function checkOver(w) {
+    if (w.over) return;
+    for (const s of w.ships) {
+      const cap = s.crew[0];
+      if (!cap.alive) { w.over = { winner: 1 - s.side, reason: 'captain' }; break; }
+      if (s.sunk) { w.over = { winner: 1 - s.side, reason: 'sunk' }; break; }
+    }
+    if (w.over) { w.phase = 'over'; ev(w, { t: 'over', winner: w.over.winner, reason: w.over.reason }); }
+  }
+  function update(w, dt) {                           // dt up to ~1/30 s; runs four physics sub-steps
+    const h = dt / SUBSTEPS;
+    for (let i = 0; i < SUBSTEPS; i++) {
+      w.t += h;
+      if (w.proj.length) stepProjectiles(w, h);
+      for (const s of w.ships) stepShip(w, s, h);
+      stepDebris(w, h);
+    }
+    if (w.phase === 'over') return;
+    checkOver(w); if (w.phase === 'over') return;
+    if (w.phase === 'fly') { w.shot.t += dt; if (!w.proj.length) { w.phase = 'settle'; w.settleT = 0; } }
+    else if (w.phase === 'settle') {
+      w.settleT += dt;
+      if ((w.settleT > 1.0 && quiet(w)) || w.settleT > 4.5) endTurn(w);
+    }
+  }
+  function endTurn(w) {
+    if (w.turn === 0) { w.turn = 1; w.phase = 'aim'; return; }
+    w.turn = 0; w.round++; newWind(w);
+    if (w.upgrades) { w.phase = 'upgrade'; w.offers = makeOffers(w, 0); } else w.phase = 'aim';
+  }
+
+  // ---------- upgrades ----------
+  function makeOffers(w, side) {
+    const s = w.ships[side], open = id => { const u = UPGRADES[id]; return u.ammo ? true : (s.lv[id] || 0) < u.cap; };
+    const wounded = destroyedCount(s) >= 2 || hasDamage(s);
+    const pickFrom = (ids, taken) => { const L = ids.filter(id => open(id) && !taken.includes(id) && (id !== 'repair' || wounded)); return L.length ? L[Math.floor(w.rand() * L.length)] : null; };
+    const out = [];
+    const a = pickFrom(['iron', 'shield', 'mast', 'repair'], out); if (a) out.push(a);
+    const b = pickFrom(['heavy', 'chain', 'grape', 'bomb'], out); if (b) out.push(b);
+    const c = pickFrom(['powder', 'spy', 'iron', 'shield', 'mast', 'repair', 'heavy', 'chain', 'grape', 'bomb'], out); if (c) out.push(c);
+    return out.map(id => ({ id, ...UPGRADES[id] }));
+  }
+  const destroyedCount = s => { let n = 0; for (let i = 0; i < NX * NY; i++) if (s.plan[i] && !s.cells[i]) n++; return n; };
+  const hasDamage = s => s.cells.some(c => c && c.hp < c.maxHp * .8);
+  function applyUpgrade(w, side, id) {
+    const s = w.ships[side], u = UPGRADES[id]; if (!u) return false;
+    if (u.ammo) s.ammo[id] += u.ammo;
+    else if (id === 'iron') {
+      const n = s.lv.iron || 0; if (n >= u.cap) return false;
+      for (const [ix, iy] of IRON_ORDER.slice(n * 4, n * 4 + 4)) { const old = cellAt(s, ix, iy); if (old) s.cells[iy * NX + ix] = null; addCell(s, ix, iy, 'iron'); }
+    } else if (id === 'shield') {
+      const n = s.lv.shield || 0; if (n >= u.cap) return false;
+      for (const [ix, iy] of SHIELD_ORDER.slice(n * 2, n * 2 + 2)) if (!cellAt(s, ix, iy)) addCell(s, ix, iy, 'shield');
+    } else if (id === 'mast') {
+      if ((s.lv.mast || 0) >= 1) return false;
+      for (const c of s.cells) if (c && (c.cls === 'mast' || c.cls === 'sail')) { const k = c.cls === 'mast' ? 1.8 : 1.5; c.maxHp *= k; c.hp *= k; }
+      s.mastBoost = 1.8;
+    } else if (id === 'repair') {
+      let n = 0; const order = ['hull', 'iron', 'mast', 'deck', 'shield', 'sail'];
+      const todo = []; for (let i = 0; i < NX * NY; i++) if (s.plan[i] && !s.cells[i]) todo.push(i);
+      todo.sort((a, b) => order.indexOf(s.plan[a]) - order.indexOf(s.plan[b]) || a - b);
+      for (const i of todo) { if (n >= 6) break; const ix = i % NX, iy = Math.floor(i / NX); const c = addCell(s, ix, iy, s.plan[i]); if (s.mastBoost > 1 && (c.cls === 'mast' || c.cls === 'sail')) { c.maxHp *= c.cls === 'mast' ? 1.8 : 1.5; c.hp = c.maxHp; } n++; }
+      for (const c of s.cells) if (c) c.hp = c.maxHp;
+    } else if (id === 'powder') { if ((s.lv.powder || 0) >= u.cap) return false; s.powder++; }
+    else if (id === 'spy') { if ((s.lv.spy || 0) >= u.cap) return false; s.spy++; }
+    s.lv[id] = (s.lv[id] || 0) + 1; s.dirty = true;
+    return true;
+  }
+  function finishUpgrades(w, playerId) {             // the player's pick, then the enemy picks too; both ships keep going from here
+    if (playerId) applyUpgrade(w, 0, playerId);
+    const offers = makeOffers(w, 1); w.enemyPick = null; if (offers.length) { w.enemyPick = aiPickUpgrade(w, offers); applyUpgrade(w, 1, w.enemyPick); }
+    w.offers = null; w.phase = 'aim'; w.turn = 0;
+  }
+  function aiPickUpgrade(w, offers) {
+    const s = w.ships[1], wt = offers.map(o => o.id === 'repair' ? 1 + destroyedCount(s) * 1.2 : o.kind === 'ammo' ? 1.2 : 1);
+    let r = w.rand() * wt.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < offers.length; i++) { r -= wt[i]; if (r <= 0) return offers[i].id; }
+    return offers[0].id;
+  }
+
+  // ---------- the enemy captain's brain ----------
+  function trace(w, side, angle, power, ammo, target) {   // pure ballistics with wind and drag, ignoring ships: how close does the shot get to the target?
+    const s = w.ships[side], am = AMMO[ammo], aim = { a: s.aim.a }, save = s.aim.a; s.aim.a = angle;
+    const mz = muzzle(s); s.aim.a = save;
+    const len = Math.hypot(mz.dirx, mz.diry), speed = VMAX * (1 + .1 * s.powder) * power / Math.sqrt(am.m * am.n);
+    let x = mz.x, y = mz.y, vx = mz.dirx / len * speed, vy = mz.diry / len * speed, best = 1e9, bx = x, by = y;
+    for (let i = 0; i < 900; i++) {
+      const dt = 1 / 120, sp = Math.hypot(vx, vy);
+      vx += (w.wind * .9 / Math.sqrt(am.m) - w.cd * sp * vx / am.m) * dt; vy += (-G - w.cd * sp * vy / am.m) * dt; x += vx * dt; y += vy * dt;
+      const d = Math.hypot(x - target[0], y - target[1]); if (d < best) { best = d; bx = x; by = y; }
+      if (y < WATER - 1 || x < -10 || x > W + 10) break;
+    }
+    return best;
+  }
+  function aiPlan(w, side, diff) {                   // diff: 0 easy, 1 normal, 2 hard
+    const s = w.ships[side], e = w.ships[1 - side], rand = w.rand;
+    const sig = [{ p: .075, a: 2.6 }, { p: .036, a: 1.3 }, { p: .014, a: .5 }][diff == null ? 1 : diff];
+    // choose a shell
+    const have = Object.keys(s.ammo).filter(k => s.ammo[k] > 0 && k !== 'ball');
+    let ammo = 'ball';
+    const intactSails = e.cells.filter(c => c && c.cls === 'sail').length, crewAlive = e.crew.filter(k => k.alive).length;
+    if (have.length && rand() < .62) {
+      const wt = have.map(k => k === 'chain' ? (intactSails > 6 ? 2 : .3) : k === 'grape' ? (crewAlive > 1 ? 1.4 : .4) : k === 'bomb' ? 2 : 1.2);
+      let r = rand() * wt.reduce((a, b) => a + b, 0); for (let i = 0; i < have.length; i++) { r -= wt[i]; if (r <= 0) { ammo = have[i]; break; } }
+    }
+    // choose a target: the enemy captain, or the middle of the hull
+    const cap = e.crew[0]; let tgt;
+    const hullPt = toWorld(e, 0, 1.6), capPt = toWorld(e, cap.ix - 7, cap.base + .8);
+    if (ammo === 'chain') tgt = toWorld(e, 1, 6.5);
+    else if (cap.alive && rand() < .65) tgt = capPt; else tgt = hullPt;
+    // search over a few firing angles for the power that lands on the target
+    let bestAng = 40, bestPow = .7, bestD = 1e9;
+    const angles = []; for (let i = 0; i < 7; i++) angles.push(26 + rand() * 42);
+    for (const a of angles) {
+      let pBest = .5, dBest = 1e9;
+      for (let p = .25; p <= 1.001; p += .035) { const d = trace(w, side, a, p, ammo, tgt); if (d < dBest) { dBest = d; pBest = p; } }
+      for (let p = pBest - .035; p <= pBest + .035; p += .006) { const d = trace(w, side, a, clamp(p, .2, 1), ammo, tgt); if (d < dBest) { dBest = d; pBest = clamp(p, .2, 1); } }
+      if (dBest < bestD - .05 || (dBest < bestD + .05 && rand() < .4)) { bestD = dBest; bestAng = a; bestPow = pBest; }
+    }
+    const learn = Math.max(.45, 1 - .11 * s.shots) * Math.pow(.8, s.spy);
+    const nrm = () => (rand() + rand() + rand() + rand() - 2) * 1.2;
+    return { angle: clamp(bestAng + nrm() * sig.a * learn, 8, 82), power: clamp(bestPow * (1 + nrm() * sig.p * learn), .2, 1), ammo, aimed: bestD };
+  }
+  function runBattle(w, diff, maxRounds, cb) {       // AI v AI, for bots
+    let guard = 0;
+    while (!w.over && w.round <= maxRounds && guard++ < 200000) {
+      if (w.phase === 'aim') { const pl = aiPlan(w, w.turn, diff == null ? 1 : diff); if (!fire(w, w.turn, pl.angle, pl.power, pl.ammo)) fire(w, w.turn, pl.angle, pl.power, 'ball'); }
+      else if (w.phase === 'upgrade') { const o = w.offers; finishUpgrades(w, o.length ? aiPickUpgrade2(w, o) : null); }
+      else update(w, 1 / 30);
+      if (cb) cb(w);
+    }
+    return w.over;
+  }
+  function aiPickUpgrade2(w, offers) { const keep = w.ships; const s = keep[0], wt = offers.map(o => o.id === 'repair' ? 1 + destroyedCount(s) * 1.2 : o.kind === 'ammo' ? 1.2 : 1); let r = w.rand() * wt.reduce((a, b) => a + b, 0); for (let i = 0; i < offers.length; i++) { r -= wt[i]; if (r <= 0) return offers[i].id; } return offers[0].id; }
+
+  const api = { DMath: Math, K, newWorld, update, fire, muzzle, makeOffers, applyUpgrade, finishUpgrades, aiPlan, trace, runBattle, toWorld, toLocal, cellAt, surface, slope, shipStats, equilibrium, buoy, hullFraction,
+    destroyedCount, structure, breakCell, killCrew, explode, quiet, newShip, TYPES, AMMO, MULT, UPGRADES, W, H, WATER, G, NX, NY, VMAX, CANNON, BOMB_R };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PC = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* Chapter 65, Pirate Cannons. Rules and physics are in sim.js (PC, tested by bots); this file is drawing, aiming, sound and menus. Written by Claude (AI). */
+(() => {
+const { $, store, ui, canvas, loop, sfx, settings, input } = KIT;
+const S = store('kevinhyhau.ch65.v1', { dark: true, sound: true, diff: '1', wind: '3.5', guide: 'short', mode: 'point', upg: true, best: {} }), st = S.st;
+ui.theme($('themeBtn'), st, S.save);
+const A = sfx(() => st.sound), O = ui.overlays(['ovEnd', 'ovUp']);
+const CW = 960, CH = 540, VX = 3, K = PC.K, U = CW / 74, C = canvas($('cv'), CW, CH), ctx = C.ctx;     // the view shows world x from 3 to 77
+const X = x => (x - VX) * U, Y = y => CH - y * U, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const P = settings([
+  { id: 'diff', label: 'Enemy captain', type: 'select', options: [['0', 'Easy: shaky aim'], ['1', 'Normal (default)'], ['2', 'Hard: deadly aim']], def: '1' },
+  { id: 'wind', label: 'Wind', type: 'select', options: [['0', 'None'], ['2', 'Light'], ['3.5', 'Normal (default)'], ['6', 'Strong']], def: '3.5' },
+  { id: 'mode', label: 'Aiming style', type: 'select', options: [['point', 'Point at the target (default)'], ['pull', 'Pull back like a catapult']], def: 'point' },
+  { id: 'guide', label: 'Aim guide (dotted path)', type: 'select', options: [['off', 'Off'], ['short', 'Short (default)'], ['long', 'Long: whole flight']], def: 'short' },
+  { id: 'upg', label: 'Upgrades between rounds', type: 'check', def: true },
+  { id: 'sound', label: 'Sound', type: 'check', def: true }
+], st, $('panel'), id => {
+  if (sh.net && (id === 'wind' || id === 'upg' || id === '*')) { st.wind = String(netOpts.wind); st.upg = String(netOpts.upg) !== 'false'; P.refresh(); hostOnly(); return; }   // online: the host's rules stay
+  S.save(); if (sh.net) return; if (id !== 'sound' && id !== 'guide' && id !== 'mode') start(); if (typeof Online !== 'undefined') Online.refresh();
+});
+
+const ICON = { ball: '⚪', heavy: '⚫', chain: '⛓️', grape: '🔸', bomb: '💣' };
+let touched = false, w, ai, parts, drag, sel, pow, keyT, shake, msgT, lastKey, lastPhase, endT, ups, clouds, now = 0;
+clouds = [[90, 70, 1], [330, 40, .8], [560, 95, 1.2], [800, 55, .9]];
+const say = (t, ms) => { KIT.setText($('msg'), t); clearTimeout(msgT); if (ms) msgT = setTimeout(() => { if (sh.net) sh.net.status(); else KIT.setText($('msg'), ''); }, ms); };
+/* 2 players, online: ME is my ship (0 = left, 1 = right; the sides swap every rematch). Offline I am always the left ship. */
+const sh = { net: null, busy: false, moves: [], human: 0, token: 0 };
+let ME = 0, NS = { turn: 0, phase: 'aim', over: false, winner: null }, canon = null, pend = false, netOpts = { wind: '3.5', upg: true }, claimT = 0, claimSent = false, acc = 0;
+const me = () => w.ships[ME];
+const canAim = () => w.phase === 'aim' && w.turn === ME && !w.over && !ups && (!sh.net || (!sh.busy && !pend && !NS.over && NS.phase === 'aim' && NS.turn === ME));
+const hostOnly = () => ui.toast('Online, the host picked the rules. Leave online play to change them.', 2600);
+
+function start(seed) {
+  if (!sh.net) { ME = 0; sh.human = 0; NS = { turn: 0, phase: 'aim', over: false, winner: null }; }
+  w = PC.newWorld({ wind: +st.wind, upgrades: st.upg, rand: seed == null ? Math.random : seeded(seed) }); acc = 0; pend = false; claimT = 0; claimSent = false; canon = sh.net ? snap(w) : null;
+  touched = false; ai = null; parts = []; drag = { on: false, len: 0 }; sel = 'ball'; pow = .65; keyT = 0; shake = 0; lastKey = ''; lastPhase = 'aim'; endT = 0; ups = false;
+  O.hideAll(); w.ships[0].aim.a = 40; w.ships[1].aim.a = 40; hud(); buildAmmo(true);
+}
+const best = () => st.best[st.diff];
+function hud() {
+  const f = s => 'Hull ' + Math.round(PC.hullFraction(s) * 100) + '% · crew ' + s.crew.filter(k => k.alive).length + '/3' + (s.crew[0].alive ? '' : ' ☠️');
+  KIT.setText($('foeHud').previousElementSibling, sh.net ? 'Friend’s ship' : 'Enemy ship');
+  $('round').textContent = w.round; $('youHud').textContent = f(w.ships[ME]); $('foeHud').textContent = f(w.ships[1 - ME]);
+  $('windTxt').textContent = w.wind === 0 ? 'calm' : (w.wind > 0 ? '→ ' : '← ') + Math.abs(w.wind).toFixed(1);
+  $('best').textContent = best() != null ? best() + ' rounds' : '-';
+}
+let ammoSig = '';
+function buildAmmo(force) {
+  const s = me(), sig = sel + Object.values(s.ammo).join(',') + (canAim() ? 1 : 0);
+  if (!force && sig === ammoSig) return; ammoSig = sig;
+  $('ammo').innerHTML = Object.keys(PC.AMMO).map((id, i) => `<button type="button" data-ammo="${id}" class="${sel === id ? 'sel' : ''}" ${s.ammo[id] > 0 ? '' : 'disabled'}>${ICON[id]} ${PC.AMMO[id].name}<b>${i + 1} · ${s.ammo[id] === Infinity ? '∞' : s.ammo[id]}</b></button>`).join('');
+}
+$('ammo').addEventListener('click', e => { const b = e.target.closest('[data-ammo]'); if (b && !b.disabled) { sel = b.dataset.ammo; buildAmmo(); } });
+
+// ---------- aiming ----------
+function anchor() { const m = PC.muzzle(me()); return { x: X(m.px), y: Y(m.py) }; }
+function setDrag(p) {
+  const a = anchor(); touched = true; drag.p = p;
+  const fx = me().f;                                               // the right ship aims to the left: mirror the drag
+  if (st.mode === 'pull') { const vx = (a.x - p.x) * fx, vy = p.y - a.y, len = Math.hypot(vx, vy); drag.len = len; me().aim.a = clamp(Math.atan2(vy, Math.max(vx, 1e-3)) * 180 / Math.PI, 5, 85); pow = clamp(len / 150, .15, 1); }
+  else { const vx = (p.x - a.x) * fx, vy = a.y - p.y, len = Math.hypot(vx, vy); drag.len = len; me().aim.a = clamp(Math.atan2(vy, Math.max(vx, 1e-3)) * 180 / Math.PI, 5, 85); pow = clamp(len / 600, .15, 1); }
+}
+function doFire() {
+  if (!canAim()) return;
+  if (sh.net) {                                                     // online: send the shot; it is fired on both phones when the server sends it back
+    if (!(me().ammo[sel] > 0)) { say('Out of that shell: pick another.', 1500); return; }
+    const A10 = Math.round(clamp(me().aim.a, 5, 85) * 10), P1k = Math.round(clamp(pow, .15, 1) * 1000);
+    sh.net.send((1 + AMMO_IDS.indexOf(sel)) * 1e7 + A10 * 1e4 + P1k); return;
+  }
+  if (!PC.fire(w, 0, me().aim.a, pow, sel)) { say('Out of that shell: pick another.', 1500); return; }
+  if (!(me().ammo[sel] > 0)) sel = 'ball'; buildAmmo(); say('');
+}
+input.pointer($('cv'), {
+  down(p) { if (!canAim()) return; drag.on = true; setDrag(p); },
+  move(p, e) { if (!canAim()) return; if (drag.on || (st.mode === 'point' && e.pointerType === 'mouse')) setDrag(p); },
+  up() { if (!drag.on) return; drag.on = false; if (st.mode === 'pull' && drag.len < 20) say('Pull back further, then let go.', 1500); else doFire(); }
+}, C.pos);
+input.keys({ ArrowUp: 'au', ArrowDown: 'ad', ArrowLeft: 'pd', ArrowRight: 'pu', ' ': 'f', n: 'n', 1: 1, 2: 2, 3: 3, 4: 4, 5: 5 }, v => {
+  if (v === 'n') return sh.net ? null : start();
+  if (ups && typeof v === 'number') { const o = w.offers && w.offers[v - 1]; if (o) pick(o.id, v - 1); return; }
+  if (!canAim()) return;
+  if (typeof v === 'number') { const id = Object.keys(PC.AMMO)[v - 1]; if (me().ammo[id] > 0) { sel = id; buildAmmo(); } return; }
+  keyT = 2.5; touched = true;
+  if (v === 'au') me().aim.a = clamp(me().aim.a + 1, 5, 85); else if (v === 'ad') me().aim.a = clamp(me().aim.a - 1, 5, 85);
+  else if (v === 'pu') pow = clamp(pow + .02, .15, 1); else if (v === 'pd') pow = clamp(pow - .02, .15, 1); else if (v === 'f') doFire();
+});
+ui.actions(document.body, { again: () => (sh.net ? sh.net.again() : start()), fire: doFire,
+  online: () => { if (typeof Online === 'undefined') return; if (sh.net || Online.active()) { Online.leave(); onlineBtn(); start(); } else Online.open(); } });
+
+function preview(T) {            // same maths as the real shot, only the ship hits are left out
+  const s = me(), am = PC.AMMO[sel], mz = PC.muzzle(s), len = Math.hypot(mz.dirx, mz.diry), sp = PC.VMAX * (1 + .1 * s.powder) * pow / Math.sqrt(am.m * am.n);
+  let x = mz.x, y = mz.y, vx = mz.dirx / len * sp, vy = mz.diry / len * sp; const pts = [], h = 1 / 120;
+  for (let i = 0; i * h < T; i++) {
+    const v = Math.hypot(vx, vy);
+    vx += (w.wind * .9 / Math.sqrt(am.m) - w.cd * v * vx / am.m) * h; vy += (-PC.G - w.cd * v * vy / am.m) * h; x += vx * h; y += vy * h;
+    if (i % 8 === 0) pts.push([x, y]); if (y < PC.WATER - .5) break;
+  }
+  return pts;
+}
+
+// ---------- upgrades ----------
+function showUpgrades() {
+  ups = true; $('upTxt').textContent = sh.net ? 'Your friend picks one too.' : 'Your enemy will pick one too.'; $('cards').innerHTML = w.offers.map((o, i) => `<button type="button" class="card" data-up="${o.id}" data-i="${i}"><span class="ic">${o.icon}</span><div><b>${i + 1}. ${o.title}</b><span>${o.desc}</span></div></button>`).join('');
+  O.show('ovUp'); say('');
+}
+$('cards').addEventListener('click', e => { const b = e.target.closest('[data-up]'); if (b) pick(b.dataset.up, +b.dataset.i); });
+function pick(id, i) {
+  if (sh.net) { if (!sh.busy && !pend && NS.phase === 'up' && NS.turn === ME) { ups = false; O.hide('ovUp'); sh.net.send(100 + (i >= 0 ? i : 3)); } return; }   // online: sent, applied when it comes back
+  const mine = PC.UPGRADES[id].title; PC.finishUpgrades(w, id); const e = w.enemyPick ? PC.UPGRADES[w.enemyPick].title : 'nothing';
+  ups = false; O.hide('ovUp'); ui.toast('You: ' + mine + '. Enemy: ' + e + '.', 2600); buildAmmo(true); hud(); A.beep(660, .08, 'triangle', .12); A.beep(880, .1, 'triangle', .12, .09);
+}
+
+// ---------- effects ----------
+const puff = (x, y, n, col, sz, spd, life) => { for (let i = 0; i < n; i++) parts.push({ k: 'puff', x, y, vx: (Math.random() - .5) * spd, vy: (Math.random() - .2) * spd, t: 0, life: life * (.6 + Math.random() * .6), sz: sz * (.6 + Math.random() * .8), col }); };
+const pop = (x, y, txt, col) => parts.push({ k: 'text', x, y, vx: 0, vy: 2, t: 0, life: 1.1, txt, col });
+function handle(e) {
+  if (e.t === 'fire') { A.noise(.35, .5); A.slide(160, 45, .3, 'sawtooth', .3); puff(e.x, e.y, 14, '#e5e7eb', 1.1, 5, 1.3); shake = Math.max(shake, .35); }
+  else if (e.t === 'hit') { A.noise(.12, .35); A.beep(110 + Math.random() * 60, .1, 'square', .15); puff(e.x, e.y, 6, '#fde68a', .35, 9, .4); shake = Math.max(shake, Math.min(1, e.e / 900)); if (e.side !== ME) pop(e.x, e.y + 1.5, 'HIT!', '#fde047'); else pop(e.x, e.y + 1.5, 'Ouch!', '#fca5a5'); }
+  else if (e.t === 'break') { A.beep(240 + Math.random() * 200, .06, 'sawtooth', .12); A.beep(120, .09, 'square', .1, .04); puff(e.x, e.y, 5, e.cls === 'sail' ? '#f8fafc' : '#a16207', .5, 7, .8); }
+  else if (e.t === 'boom') { A.noise(.6, .6); A.slide(120, 30, .5, 'sawtooth', .35); puff(e.x, e.y, e.small ? 4 : 22, '#fb923c', 1.4, 14, .7); puff(e.x, e.y, e.small ? 2 : 12, '#374151', 1.8, 8, 1.5); shake = Math.max(shake, e.small ? .25 : .9); }
+  else if (e.t === 'splash') { A.noise(.18, .22); for (let i = 0; i < 9 * e.s + 3; i++) parts.push({ k: 'drop', x: e.x, y: e.y, vx: (Math.random() - .5) * 6 * e.s, vy: 3 + Math.random() * 6 * e.s, t: 0, life: 1 }); }
+  else if (e.t === 'crewDie') { A.slide(700, 150, .45, 'square', .14); pop(e.x, e.y + 2, e.kind === 'captain' ? 'CAPTAIN DOWN!' : 'Pirate down!', '#fff'); }
+  else if (e.t === 'sink') { A.slide(300, 40, 1.4, 'sawtooth', .3); say(e.side !== ME ? (sh.net ? '🌊 Your friend’s ship is sinking!' : '🌊 The enemy ship is sinking!') : '🌊 Your ship is sinking!'); }
+  else if (e.t === 'over') { if (e.winner === ME) { [523, 659, 784, 1046].forEach((f, i) => A.beep(f, .2, 'triangle', .18, i * .13)); } else { [330, 262, 196, 131].forEach((f, i) => A.beep(f, .26, 'sawtooth', .16, i * .16)); } }
+}
+
+// ---------- update ----------
+function update(dt) {
+  now += dt; keyT = Math.max(0, keyT - dt); shake = Math.max(0, shake - dt * 1.6);
+  if (sh.net) { acc = Math.min(acc + dt, 8 * STEP); while (acc > STEP / 2) { acc -= STEP; simStep(STEP); } } else simStep(dt);
+  for (const p of w.proj) if (Math.random() < dt * 40) parts.push({ k: 'puff', x: p.x, y: p.y, vx: 0, vy: 0, t: 0, life: .5, sz: .3, col: '#cbd5e1' });
+  for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.k === 'drop') p.vy -= PC.G * dt; if (p.k === 'puff') { p.vy += 1.2 * dt; } }
+  parts = parts.filter(p => p.t < p.life && p.y > 0);
+  if (sh.net) { netUpdate(dt); hud(); buildAmmo(); return; }
+  const key = w.phase + w.turn + w.round + (ups ? 'u' : '');
+  if (key !== lastKey) {
+    lastKey = key;
+    if (w.phase === 'aim' && w.turn === 0) { say(st.mode === 'pull' ? 'Your turn: press, pull back away from the target, let go.' : 'Your turn: move the mouse to aim (distance = power), click to fire.'); ai = null; }
+    else if (w.phase === 'aim' && w.turn === 1) say('The enemy captain takes aim…');
+    if (w.phase === 'upgrade' && !ups) showUpgrades();
+    buildAmmo(true);
+  }
+  // the enemy captain: think, swivel the cannon, fire
+  if (w.phase === 'aim' && w.turn === 1 && !w.over) {
+    if (!ai) { const e = w.ships[1]; ai = { t: 0, plan: PC.aiPlan(w, 1, +st.diff), a0: e.aim.a }; }
+    ai.t += dt; const e = w.ships[1], k = clamp((ai.t - .7) / 1.1, 0, 1);
+    e.aim.a = ai.a0 + (ai.plan.angle - ai.a0) * (k * k * (3 - 2 * k)); ai.pow = ai.plan.power * k;
+    if (ai.t > 2.1) { if (!PC.fire(w, 1, ai.plan.angle, ai.plan.power, ai.plan.ammo)) PC.fire(w, 1, ai.plan.angle, ai.plan.power, 'ball'); ai = null; }
+  }
+  if (w.over) {
+    endT += dt;
+    if (endT > 1.7 && !O.open('ovEnd')) endGame();
+  }
+  hud(); buildAmmo();
+}
+function simStep(h) {
+  const was = w.phase; PC.update(w, h);
+  for (const e of w.events) handle(e); w.events.length = 0;
+  if (was === 'fly' && w.phase === 'settle' && w.shot) {
+    const s = w.shot.side, hit = w.shot.hit, mineShot = s === ME;
+    say(mineShot ? (hit ? '💥 Direct hit!' : '💦 Missed. Check the wind arrow and try again.') : (hit ? '😠 We took a hit!' : sh.net ? '😅 Your friend missed.' : '😅 The enemy missed.'), 2200);
+  }
+  if (pend && waiting()) { pend = false; if (sh.net) { canon = snap(w); sh.net.status(); } }
+}
+function endGame() {
+  const win = w.over.winner === 0, st0 = w.stats, why = w.over.reason === 'sunk' ? (win ? 'The enemy ship sank.' : 'Your ship sank.') : (win ? 'You took out the enemy captain.' : 'Your captain was lost.');
+  let extra = '';
+  if (win && (best() == null || w.round < best())) { st.best[st.diff] = w.round; S.save(); extra = ' New best!'; }
+  $('endH').textContent = win ? '🏴‍☠️ Victory!' : '💀 Defeated';
+  $('endP').textContent = why + ' Rounds: ' + w.round + '. Your hits: ' + st0.hits[0] + ' of ' + st0.shots[0] + ' shots.' + extra;
+  O.show('ovEnd'); hud();
+}
+const L = loop(update, draw); L.start();
+// KIT.loop pauses itself when the tab is hidden and stays paused until told otherwise; this game has no Play button, so it resumes by itself.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) L.paused = false; });
+
+// ---------- drawing ----------
+const COL = { hull: '#8b5a2b', iron: '#6b7280', deck: '#c79a5b', mast: '#5b3a1a', sail: '#f5f0e1', shield: '#a16207' };
+function seaPath(off, amp, ph) {
+  ctx.beginPath(); ctx.moveTo(0, CH);
+  for (let x = 0; x <= CW; x += 8) ctx.lineTo(x, Y(PC.surface(x / U, w.t + ph)) + off);
+  ctx.lineTo(CW, CH); ctx.closePath();
+}
+function drawCell(c, s) {
+  const x = c.ix - 7, y = c.iy, r = c.hp / c.maxHp;
+  ctx.fillStyle = COL[c.cls]; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = .06;
+  if (c.cls === 'mast') { ctx.fillStyle = COL.mast; ctx.fillRect(x + .32, y, .36, 1.02); }
+  else if (c.cls === 'sail') {
+    const sway = Math.sin(now * 1.6 + c.iy) * .04 * (1 + Math.abs(w.wind) * .2);
+    ctx.fillStyle = r < .6 ? '#e7dfc8' : COL.sail; ctx.fillRect(x + sway, y, 1.02, 1.02);
+    ctx.fillStyle = 'rgba(120,100,60,.12)'; ctx.fillRect(x + sway, y, 1.02, .12);
+    if (r < .8) { ctx.fillStyle = 'rgba(60,45,20,.55)'; ctx.beginPath(); ctx.arc(x + .35 + sway, y + .6, .13, 0, 7); ctx.fill(); }
+  } else {
+    ctx.fillRect(x, y, 1.02, 1.02); ctx.strokeRect(x + .03, y + .03, .96, .96);
+    ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(x, y + .48, 1.02, .05);
+    if (c.cls === 'iron') { ctx.fillStyle = '#9ca3af'; ctx.fillRect(x + .06, y + .66, .88, .22); ctx.fillStyle = '#374151'; for (const rx of [.2, .8]) { ctx.beginPath(); ctx.arc(x + rx, y + .25, .06, 0, 7); ctx.fill(); } }
+    if (c.cls === 'shield') { ctx.fillStyle = '#facc15'; ctx.fillRect(x, y + .44, 1.02, .1); }
+  }
+  if (r < .65 && c.cls !== 'sail' && c.cls !== 'mast') { ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = .05; ctx.beginPath(); ctx.moveTo(x + .2, y + .9); ctx.lineTo(x + .5, y + .5); ctx.lineTo(x + .4, y + .15); if (r < .35) { ctx.moveTo(x + .5, y + .5); ctx.lineTo(x + .85, y + .6); } ctx.stroke(); }
+}
+function pirate(kind, x, y, hurt, big) {      // local units, y up, facing +x
+  const cap = kind === 'captain', sc = cap ? 1.25 : 1.1;
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  ctx.fillStyle = cap ? '#b91c1c' : '#e2e8f0'; ctx.fillRect(-.3, 0, .6, .72);
+  if (!cap) { ctx.fillStyle = '#2563eb'; for (let i = 0; i < 3; i++) ctx.fillRect(-.3, .08 + i * .22, .6, .1); }
+  else { ctx.fillStyle = '#facc15'; ctx.fillRect(-.3, .36, .6, .07); for (const bx of [-.12, .12]) { ctx.beginPath(); ctx.arc(bx, .56, .04, 0, 7); ctx.fill(); } }
+  ctx.fillStyle = '#fcd5a8'; ctx.beginPath(); ctx.arc(0, 1.0, .3, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; for (const ex of [-.08, .17]) { ctx.beginPath(); ctx.arc(ex, 1.04, .1, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#111'; for (const ex of [-.04, .21]) { ctx.beginPath(); ctx.arc(ex, 1.03, .045, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = '#111'; ctx.lineWidth = .07; ctx.beginPath(); ctx.moveTo(-.2, 1.2); ctx.lineTo(.02, 1.13); ctx.moveTo(.3, 1.2); ctx.lineTo(.08, 1.13); ctx.stroke();   // angry brows
+  ctx.lineWidth = .05; ctx.beginPath(); ctx.moveTo(-.02, .84); ctx.quadraticCurveTo(.09, hurt > 0 ? .98 : .8, .2, .84); ctx.stroke();
+  if (cap) {
+    ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.moveTo(-.46, 1.22); ctx.lineTo(0, 1.62); ctx.lineTo(.5, 1.22); ctx.quadraticCurveTo(0, 1.34, -.46, 1.22); ctx.fill();
+    ctx.fillStyle = '#facc15'; ctx.fillRect(-.46, 1.21, .96, .05); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = .06; ctx.beginPath(); ctx.moveTo(-.2, 1.5); ctx.quadraticCurveTo(-.5, 1.7, -.6, 1.4); ctx.stroke();
+    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(-.3, .95, .05, 0, 7); ctx.fill();
+  } else { ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(-.31, 1.1); ctx.quadraticCurveTo(0, 1.45, .31, 1.1); ctx.fill(); ctx.fillRect(-.31, 1.1, .62, .08); }
+  ctx.restore();
+}
+function drawShip(s) {
+  ctx.save(); ctx.translate(X(s.x0 + s.xs), Y(s.keelY)); ctx.rotate(-s.th); ctx.scale(s.f * U * K, -U * K);
+  if (PC.cellAt(s, 0, 3) || PC.cellAt(s, 5, 3) || PC.cellAt(s, 2, 6)) { ctx.fillStyle = '#3b2512'; ctx.fillRect(-6, 3, 5, 3); }   // dark inside of the cabin
+  for (const c of s.cells) if (c && c.cls !== 'sail') drawCell(c, s);
+  for (const c of s.cells) if (c && c.cls === 'sail') drawCell(c, s);
+  if (PC.cellAt(s, 8, 9)) {                                    // skull flag
+    const f = Math.sin(now * 5) * .12; ctx.fillStyle = '#111'; ctx.beginPath(); ctx.moveTo(1.4, 9.6); ctx.quadraticCurveTo(2.2, 9.9 + f, 3, 9.6); ctx.lineTo(3, 10.6); ctx.quadraticCurveTo(2.2, 10.9 - f, 1.4, 10.6); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(2.2, 10.2, .22, 0, 7); ctx.fill(); ctx.fillRect(1.9, 9.75, .6, .06);
+  }
+  const C0 = PC.CANNON, ang = s.aim.a * Math.PI / 180;
+  ctx.fillStyle = '#4b2e14'; ctx.fillRect(C0.x - .8, 3, 1.6, .5);
+  ctx.save(); ctx.translate(C0.x, C0.y); ctx.rotate(ang);
+  ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.moveTo(-.6, -.38); ctx.lineTo(C0.len - .1, -.3); ctx.lineTo(C0.len + .1, -.38); ctx.lineTo(C0.len + .1, .38); ctx.lineTo(C0.len - .1, .3); ctx.lineTo(-.6, .38); ctx.fill();
+  ctx.fillStyle = '#4b5563'; ctx.fillRect(.2, .1, C0.len - .5, .1); ctx.restore();
+  ctx.fillStyle = '#6b3f1a'; ctx.beginPath(); ctx.arc(C0.x, 3.45, .5, 0, 7); ctx.fill(); ctx.fillStyle = '#d1a066'; ctx.beginPath(); ctx.arc(C0.x, 3.45, .2, 0, 7); ctx.fill();
+  for (const k of s.crew) if (k.alive) pirate(k.kind, k.ix - 7, k.base, k.hurt, false);
+  ctx.restore();
+}
+function draw() {
+  const g = ctx.createLinearGradient(0, 0, 0, Y(8)); g.addColorStop(0, '#5eb7e8'); g.addColorStop(1, '#d7f1fb'); ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+  ctx.save(); if (shake > 0) ctx.translate((Math.random() - .5) * shake * 10, (Math.random() - .5) * shake * 10);
+  ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(840, 70, 34, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; for (const c of clouds) { const x = ((c[0] + now * 4 * c[2]) % (CW + 200)) - 100; ctx.beginPath(); ctx.arc(x, c[1], 22 * c[2], 0, 7); ctx.arc(x + 24 * c[2], c[1] + 4, 18 * c[2], 0, 7); ctx.arc(x - 24 * c[2], c[1] + 6, 16 * c[2], 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#4b8f6a'; ctx.beginPath(); ctx.moveTo(430, Y(8)); ctx.quadraticCurveTo(480, Y(8) - 38, 540, Y(8)); ctx.fill(); ctx.fillStyle = '#5b3a1a'; ctx.fillRect(482, Y(8) - 34, 3, 24);
+  ctx.fillStyle = '#3f8f4a'; ctx.beginPath(); ctx.arc(483, Y(8) - 36, 11, 3.4, 6.1); ctx.fill();
+  const bg = ctx.createLinearGradient(0, Y(8), 0, CH); bg.addColorStop(0, '#2b8fc4'); bg.addColorStop(1, '#0a3d5c'); ctx.fillStyle = bg; seaPath(2, 1, 1.7); ctx.fill();
+  for (const s of w.ships) drawShip(s);
+  for (const d of w.debris) {
+    ctx.save(); ctx.translate(X(d.x), Y(d.y)); ctx.rotate(-d.rot); ctx.scale(U * (d.block ? K : 1), -U * (d.block ? K : 1)); ctx.globalAlpha = clamp(d.life, 0, 1);
+    if (d.kind === 'captain' || d.kind === 'crew') pirate(d.kind, 0, -.5, 1); else { ctx.fillStyle = COL[d.kind] || '#8b5a2b'; const z = d.block ? 1 : d.size * .8; ctx.fillRect(-z / 2, -z / 2, z, z * (d.block ? 1 : .5)); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = .05; ctx.strokeRect(-z / 2, -z / 2, z, z * (d.block ? 1 : .5)); }
+    ctx.restore();
+  }
+  for (const p of w.proj) {
+    const r = p.r * U * 1.25; ctx.save(); ctx.translate(X(p.x), Y(p.y));
+    if (p.type === 'chain') { ctx.rotate(p.spin); ctx.fillStyle = '#111827'; for (const o of [-1, 1]) { ctx.beginPath(); ctx.arc(o * r * 1.2, 0, r * .8, 0, 7); ctx.fill(); } ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-r * 1.2, 0); ctx.lineTo(r * 1.2, 0); ctx.stroke(); }
+    else { ctx.fillStyle = p.type === 'bomb' ? '#1f2937' : p.type === 'heavy' ? '#0f172a' : '#111827'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(-r * .3, -r * .3, r * .3, 0, 7); ctx.fill();
+      if (p.type === 'bomb') { ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(r * .6, -r * 1.1, 2 + Math.random() * 2, 0, 7); ctx.fill(); } }
+    ctx.restore();
+  }
+  ctx.fillStyle = 'rgba(40,150,205,.55)'; seaPath(5, 1, 0); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; ctx.beginPath(); for (let x = 0; x <= CW; x += 8) { const y = Y(PC.surface(x / U, w.t)) + 5; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+  for (const p of parts) {
+    const a = 1 - p.t / p.life;
+    if (p.k === 'puff') { ctx.globalAlpha = a * .8; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), p.sz * U * (1 + p.t * .8), 0, 7); ctx.fill(); }
+    else if (p.k === 'drop') { ctx.globalAlpha = a; ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 2.5, 0, 7); ctx.fill(); }
+    else if (p.k === 'text') { ctx.globalAlpha = Math.min(1, a * 2); ctx.font = '800 20px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#111'; ctx.strokeText(p.txt, X(p.x), Y(p.y)); ctx.fillStyle = p.col; ctx.fillText(p.txt, X(p.x), Y(p.y)); }
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  // wind
+  ctx.save(); ctx.font = '700 15px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#0b2a3d'; ctx.fillText(w.wind === 0 ? 'Wind: calm' : 'Wind ' + Math.abs(w.wind).toFixed(1), 480, 26);
+  if (w.wind !== 0) { const d = Math.sign(w.wind), len = 20 + Math.abs(w.wind) * 14; ctx.strokeStyle = '#0b2a3d'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(480 - d * len / 2, 42); ctx.lineTo(480 + d * len / 2, 42); ctx.moveTo(480 + d * len / 2 - d * 10, 34); ctx.lineTo(480 + d * len / 2, 42); ctx.lineTo(480 + d * len / 2 - d * 10, 50); ctx.stroke(); }
+  ctx.restore();
+  // aim
+  if (canAim() && (touched || drag.on || keyT > 0 || st.guide === 'long')) {
+    const a = anchor(); const pts = st.guide === 'off' ? [] : preview(st.guide === 'long' ? 8 : .9 + .35 * me().spy);
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 1; pts.forEach((q, i) => { ctx.globalAlpha = 1 - i / (pts.length + 4); ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), 3.2, 0, 7); ctx.fill(); ctx.stroke(); }); ctx.globalAlpha = 1;
+    if (drag.on && drag.p && st.mode === 'pull') { ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(clamp(drag.p.x, 0, CW), clamp(drag.p.y, 0, CH)); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(a.x - 30, a.y + 34, 60, 8); ctx.fillStyle = pow > .85 ? '#ef4444' : '#22c55e'; ctx.fillRect(a.x - 29, a.y + 35, 58 * pow, 6);
+    ctx.fillStyle = '#0b2a3d'; ctx.font = '700 13px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText(Math.round(me().aim.a) + '° · ' + Math.round(pow * 100) + '%', a.x, a.y + 58);
+  }
+  if (w.turn === 1 && w.phase === 'aim' && ai && ai.pow != null) { const m = PC.muzzle(w.ships[1]); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(X(m.px) - 30, Y(m.py) + 34, 60, 8); ctx.fillStyle = '#ef4444'; ctx.fillRect(X(m.px) - 29, Y(m.py) + 35, 58 * ai.pow, 6); }
+}
+
+
+/* ---------- 2 players, online ----------
+   The server keeps the turns and the list of moves; both phones run this same physics from the same seed (see the top of the rules script).
+   A shot is (1 + shell) * 1e7 + angle*10 * 1e4 + power*1000; an upgrade pick is 100 + card (103 = none); 90 + side = "this side won", sent by a phone when its sea says so.
+   A move always starts from the moment the world began waiting for it (a snapshot), so a phone that is a little behind or ahead still gets exactly the same result. */
+const STEP = 1 / 60, AMMO_IDS = Object.keys(PC.AMMO);
+function seeded(seed) {                                              // mulberry32, with its state on show so a snapshot can copy it
+  const h = { a: seed >>> 0 }, f = () => { h.a = (h.a + 0x6D2B79F5) >>> 0; let t = h.a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  f.h = h; return f;
+}
+function snap(x) { const r = x.rand; x.rand = null; const c = structuredClone(x); x.rand = r; c.rand = r && r.h ? seeded(r.h.a) : r; c.events = []; return c; }
+const waiting = () => !!w.over || w.phase === 'aim' || w.phase === 'upgrade';
+function catchUp() { let g = 0; while (pend && g++ < 40000) { PC.update(w, STEP); w.events.length = 0; if (waiting()) { pend = false; canon = snap(w); } } }   // run ahead, without sound, to where the world waits
+function nsAdvance(m) {                                              // the server's turn order, kept here too
+  if (m >= 90 && m <= 91) return;
+  if (m >= 1e7) { if (NS.turn === 0) NS.turn = 1; else { NS.turn = 0; if (w.upgrades) NS.phase = 'up'; } }
+  else { if (NS.turn === 0) NS.turn = 1; else { NS.turn = 0; NS.phase = 'aim'; } }
+}
+function applyMove(m, live) {
+  if (m >= 90 && m <= 91) return;
+  if (pend) catchUp();
+  if (w.over) return;
+  w = snap(canon); ups = false; O.hide('ovUp');
+  if (m >= 1e7) {                                                    // a shot
+    const k = AMMO_IDS[Math.floor(m / 1e7) - 1], a = Math.floor((m % 1e7) / 1e4) / 10, pw = (m % 1e4) / 1000, side = w.turn;
+    if (!PC.fire(w, side, a, pw, k)) PC.fire(w, side, a, pw, 'ball');
+    pend = true; if (!live) w.events.length = 0;
+    if (side === ME && !(me().ammo[sel] > 0)) sel = 'ball';
+  } else {                                                           // an upgrade pick: the left ship picks first, then the right ship
+    const side = w.turn, o = w.offers && w.offers[m - 100];
+    if (o) PC.applyUpgrade(w, side, o.id);
+    if (live && side !== ME) ui.toast('Your friend picked: ' + (o ? o.title : 'nothing') + '.', 2600);
+    if (side === 0) { w.offers = PC.makeOffers(w, 1); w.turn = 1; } else { w.offers = null; w.phase = 'aim'; w.turn = 0; }
+    canon = snap(w); if (live) { A.beep(660, .08, 'triangle', .12); A.beep(880, .1, 'triangle', .12, .09); }
+  }
+  buildAmmo(true); hud();
+}
+function netUpdate(dt) {
+  if (!pend && !w.over && w.phase === 'upgrade' && w.turn === ME && NS.phase === 'up' && NS.turn === ME && !sh.busy && !ups && w.offers) showUpgrades();
+  const key = pend + w.phase + w.turn + w.round + (ups ? 'u' : '') + NS.turn;
+  if (key !== lastKey) { lastKey = key; if (!pend) sh.net.status(); buildAmmo(true); }
+  if (w.over && !NS.over && !claimSent && !pend) {                   // the sea says the game is over: tell the server (the loser at once, the winner a little later in case the loser's phone has gone)
+    claimT += dt; if (w.over.winner !== ME || claimT > 4) { claimSent = true; sh.net.send(90 + w.over.winner); }
+  }
+}
+function onlineBtn() { const b = $('bOnline'); if (b) b.textContent = sh.net ? '🖥️ Leave online game' : '🌐 2 players, online'; }
+Object.assign(sh, {
+  cfg: { title: 'Pirate Cannons', optionDefs: [{ id: 'wind', label: 'Wind', options: [['0', 'none'], ['2', 'light'], ['3.5', 'normal'], ['6', 'strong']] }, { id: 'upg', label: 'Upgrades', options: [['true', 'on'], ['false', 'off']] }],
+    status: () => {
+      const side = ME ? 'right' : 'left';
+      if (pend) return w.proj.length ? 'Cannon fire!' : 'The sea settles…';
+      if (NS.turn === ME) return NS.phase === 'up' ? 'Your move: pick an upgrade' : 'Your move: aim and fire (you are the ' + side + ' ship)';
+      return NS.phase === 'up' ? 'Your friend’s move: picking an upgrade…' : 'Your friend’s move: taking aim…';
+    },
+    winText: () => { const o = w.over; if (!o) return ''; const lost = o.winner !== ME; return (o.reason === 'sunk' ? (lost ? 'Your ship sank.' : 'Your friend’s ship sank.') : (lost ? 'Your captain was lost.' : 'You took out your friend’s captain.')) + ' Rounds: ' + w.round + '.'; },
+    drawText: '', endDelay: 1700 },
+  S: { save: () => S.save() }, A, O, newGame: () => start(),
+  renderSetup: () => { P.refresh(); onlineBtn(); },
+  after: () => { ups = false; O.hide('ovUp'); hud(); onlineBtn(); },
+  reset(side, list, m) {                                             // (re)build the battle from the server's seed and move list
+    sh.human = ME = side; sh.busy = false; sh.token++; sh.moves = []; NS = { turn: 0, phase: 'aim', over: false, winner: null };
+    O.hideAll(); start(m && m.view ? m.view.seed : 1);
+    for (const x of list) { applyMove(x, false); nsAdvance(x); sh.moves.push(x); }
+    if (m && m.res) catchUp();                                       // a finished game: show the final sea; otherwise a shot in the air flies again
+    lastKey = ''; onlineBtn(); buildAmmo(true); hud();
+  },
+  doMove(m) { sh.moves.push(m); applyMove(m, true); nsAdvance(m); lastKey = ''; }
+});
+Object.defineProperties(sh, {
+  st: { value: { get mode() { return 'ai'; }, set mode(v) {}, get opts() { return { wind: st.wind, upg: st.upg }; },
+    set opts(o) { if (!o) return; if (o.wind !== undefined) st.wind = String(o.wind); if (o.upg !== undefined) st.upg = String(o.upg) !== 'false'; netOpts = { wind: st.wind, upg: st.upg }; P.refresh(); } } },
+  state: { get: () => NS }
+});
+KIT.hook({ sh, get NS() { return NS; }, get pend() { return pend; }, get canon() { return canon; }, get ME() { return ME; }, get w() { return w; }, start, st, doFire, pick, get sel() { return sel; }, set sel(v) { sel = v; }, get pow() { return pow; }, set pow(v) { pow = v; }, get ups() { return ups; }, get partCount() { return parts.length; }, get drag() { return drag; }, anchor });
+start(); onlineBtn();
+if (typeof Online !== 'undefined') Online.install(sh);
+})();
+
+</script>
+<script src="../../nav.js"></script>
+</body>
+</html>

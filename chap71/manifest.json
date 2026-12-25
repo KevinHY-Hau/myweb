@@ -1,0 +1,16 @@
+{
+  "name": "Football Chess 足球棋",
+  "short_name": "Football Chess",
+  "description": "The 1980s Hong Kong and Chinese football board game: 11 players a side, 4 moves a turn, pass and shoot in straight lines, penalty shoot-outs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1d5e2a",
+  "theme_color": "#1d5e2a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

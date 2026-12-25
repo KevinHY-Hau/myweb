@@ -1,0 +1,31 @@
+{
+  "name": "Brick Island",
+  "short_name": "Bricks",
+  "description": "A block-building sandbox in shiny plastic bricks: explore an island, knock bricks out and build with bricks, plates, slopes, arches, round bricks and cones",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#3b8de0",
+  "theme_color": "#3b8de0",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
